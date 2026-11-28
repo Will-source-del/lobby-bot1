@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b0b10">
+<title>Lobby — Settings</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0b0b10;color:#f3f3f7;font-family:Inter,system-ui,Arial,sans-serif;min-height:100vh}
+:root{--panel:#111118;--border:rgba(255,255,255,.075);--muted:#9090a0;--accent:#8b5cf6}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:250px;background:#0d0d13;border-right:1px solid var(--border);padding:22px 15px;display:flex;flex-direction:column}
+.logo{display:flex;align-items:center;gap:12px;padding:5px 10px 25px}
+.logo-icon{width:38px;height:38px;border-radius:13px;background:linear-gradient(135deg,#8b5cf6,#5b21b6);display:grid;place-items:center;font-weight:900}
+.logo-name{font-size:18px;font-weight:800}
+.logo-sub{font-size:11px;color:var(--muted);margin-top:3px}
+.label{font-size:10px;letter-spacing:1.5px;color:#737383;font-weight:800;padding:0 11px;margin:12px 0}
+.nav{display:flex;flex-direction:column;gap:4px}
+.nav a{color:#9999a8;text-decoration:none;padding:11px 12px;border-radius:10px;font-size:13px;font-weight:600}
+.nav a:hover{background:#171720;color:white}
+.nav a.active{background:#8b5cf620;color:#c4b5fd}
+.sidebar-bottom{margin-top:auto;border-top:1px solid var(--border);padding-top:15px}
+.status{background:var(--panel);border:1px solid var(--border);padding:12px;border-radius:12px;font-size:12px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#4ade80;margin-right:7px}
+.main{flex:1;min-width:0}
+.topbar{height:72px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 32px}
+.topbar h2{font-size:17px}
+.btn{background:#171720;color:white;border:1px solid var(--border);border-radius:10px;padding:9px 13px;font-size:12px;font-weight:700;text-decoration:none}
+.content{padding:30px;max-width:1100px;margin:auto}
+.intro{margin-bottom:25px}
+.intro h1{font-size:26px;font-weight:800;letter-spacing:-1px}
+.intro p{font-size:13px;color:var(--muted);margin-top:8px}
+.settings-layout{display:grid;grid-template-columns:210px minmax(0,1fr);gap:18px}
+.settings-nav,.panel{background:var(--panel);border:1px solid var(--border);border-radius:15px;padding:18px}
+.settings-nav button{display:block;width:100%;border:0;background:transparent;color:#9999a8;padding:12px;border-radius:9px;text-align:left;font-size:12px;font-weight:700;cursor:pointer}
+.settings-nav button.active,.settings-nav button:hover{background:#8b5cf620;color:#c4b5fd}
+.panel{display:none}
+.panel.active{display:block}
+.panel-title{font-size:15px;font-weight:800}
+.panel-sub{font-size:12px;color:var(--muted);margin:6px 0 22px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:17px 0;border-bottom:1px solid var(--border)}
+.row:last-child{border-bottom:none}
+.row-info{flex:1}
+.row-title{font-size:13px;font-weight:700}
+.row-desc{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.6}
+input[type=text],input[type=number],select{background:#171720;border:1px solid var(--border);border-radius:9px;padding:10px;color:white;outline:none;font-size:12px;max-width:220px;width:100%}
+input:focus,select:focus{border-color:var(--accent)}
+.toggle{width:42px;height:23px;position:relative;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0}
+.slider{position:absolute;inset:0;border-radius:30px;background:#333;cursor:pointer;transition:.2s}
+.slider:before{content:"";position:absolute;width:17px;height:17px;left:3px;top:3px;background:white;border-radius:50%;transition:.2s}
+.toggle input:checked+.slider{background:#8b5cf6}
+.toggle input:checked+.slider:before{transform:translateX(19px)}
+.notice{padding:13px;background:#8b5cf612;border:1px solid #8b5cf625;border-radius:11px;color:#c4b5fd;font-size:12px;line-height:1.6;margin-bottom:20px}
+.footer{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
+.primary{background:#8b5cf6;border-color:#8b5cf6}
+.disabled{opacity:.5}
+@media(max-width:800px){.sidebar{display:none}.settings-layout{grid-template-columns:1fr}.settings-nav{display:flex;overflow:auto;gap:5px}.settings-nav button{white-space:nowrap;width:auto}.content{padding:20px}.topbar{padding:0 20px}}
+@media(max-width:500px){.row{align-items:flex-start;flex-direction:column}.row input,.row select{max-width:100%}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar">
+<div class="logo"><div class="logo-icon">L</div><div><div class="logo-name">Lobby</div><div class="logo-sub">Server management</div></div></div>
+<div class="label">WORKSPACE</div>
+<nav class="nav">
+<a href="/">⌂ &nbsp; Overview</a>
+<a href="/#leaderboard">🏆 &nbsp; Leaderboard</a>
+<a href="/#members">♙ &nbsp; Members</a>
+<a href="/#channels">▤ &nbsp; Channels</a>
+<a href="/#roles">◈ &nbsp; Roles</a>
+</nav>
+<div class="label">CONFIGURATION</div>
+<nav class="nav"><a class="active" href="settings.html">⚙ &nbsp; Settings</a></nav>
+<div class="sidebar-bottom"><div class="status"><span class="dot"></span>Dashboard interface</div></div>
+</aside>
+<main class="main">
+<header class="topbar"><h2>Settings</h2><a class="btn" href="/">← Dashboard</a></header>
+<div class="content">
+<div class="intro"><h1>Settings</h1><p>Configure your dashboard preferences and server settings.</p></div>
+<div class="notice">This page is currently a settings interface preview. These controls save locally in your browser and do not yet change Discord server settings or bot configuration.</div>
+<div class="settings-layout">
+<div class="settings-nav">
+<button class="active" onclick="showPanel('general',this)">General</button>
+<button onclick="showPanel('appearance',this)">Appearance</button>
+<button onclick="showPanel('refresh',this)">Dashboard</button>
+<button onclick="showPanel('bot',this)">Bot</button>
+<button onclick="showPanel('security',this)">Security</button>
+</div>
+<div>
+<section class="panel active" id="general">
+<div class="panel-title">General Settings</div><div class="panel-sub">Basic dashboard preferences.</div>
+<div class="row"><div class="row-info"><div class="row-title">Dashboard name</div><div class="row-desc">Name displayed in your dashboard.</div></div><input type="text" id="dashName" value="Lobby"></div>
+<div class="row"><div class="row-info"><div class="row-title">Language</div><div class="row-desc">Preferred dashboard language.</div></div><select id="language"><option>English</option><option disabled>More languages coming soon</option></select></div>
+<div class="row"><div class="row-info"><div class="row-title">Time format</div><div class="row-desc">How timestamps are displayed.</div></div><select id="timeFormat"><option value="12">12-hour</option><option value="24">24-hour</option></select></div>
+</section>
+<section class="panel" id="appearance">
+<div class="panel-title">Appearance</div><div class="panel-sub">Personalise the dashboard interface.</div>
+<div class="row"><div class="row-info"><div class="row-title">Theme</div><div class="row-desc">Lobby currently uses its dark theme.</div></div><select disabled><option>Dark</option></select></div>
+<div class="row"><div class="row-info"><div class="row-title">Accent colour</div><div class="row-desc">Interface highlight colour.</div></div><select id="accent"><option value="#8b5cf6">Purple</option><option value="#3b82f6">Blue</option><option value="#06b6d4">Cyan</option><option value="#10b981">Green</option><option value="#f97316">Orange</option></select></div>
+<div class="row"><div class="row-info"><div class="row-title">Compact interface</div><div class="row-desc">Reduce spacing across dashboard components.</div></div><label class="toggle"><input id="compact" type="checkbox"><span class="slider"></span></label></div>
+</section>
+<section class="panel" id="refresh">
+<div class="panel-title">Dashboard Preferences</div><div class="panel-sub">Control refresh behaviour and local preferences.</div>
+<div class="row"><div class="row-info"><div class="row-title">Automatic refresh</div><div class="row-desc">Automatically refresh dashboard data.</div></div><label class="toggle"><input id="autoRefresh" type="checkbox" checked><span class="slider"></span></label></div>
+<div class="row"><div class="row-info"><div class="row-title">Refresh interval</div><div class="row-desc">Interval used by the dashboard when auto refresh is enabled.</div></div><select id="interval"><option value="30">30 seconds</option><option value="60" selected>60 seconds</option><option value="120">2 minutes</option><option value="300">5 minutes</option></select></div>
+<div class="row"><div class="row-info"><div class="row-title">Show timestamps</div><div class="row-desc">Display refresh timestamps on the overview.</div></div><label class="toggle"><input id="timestamps" type="checkbox" checked><span class="slider"></span></label></div>
+</section>
+<section class="panel" id="bot">
+<div class="panel-title">Bot Preferences</div><div class="panel-sub">Lobby bot display and dashboard preferences.</div>
+<div class="row"><div class="row-info"><div class="row-title">Bot display name</div><div class="row-desc">Name used in dashboard display elements.</div></div><input type="text" id="botName" value="Lobby"></div>
+<div class="row"><div class="row-info"><div class="row-title">Show bot status</div><div class="row-desc">Show connection status panels.</div></div><label class="toggle"><input id="showStatus" type="checkbox" checked><span class="slider"></span></label></div>
+<div class="row"><div class="row-info"><div class="row-title">Show XP leaderboard</div><div class="row-desc">Display leaderboard sections in the dashboard.</div></div><label class="toggle"><input id="showLeaderboard" type="checkbox" checked><span class="slider"></span></label></div>
+</section>
+<section class="panel" id="security">
+<div class="panel-title">Security & Privacy</div><div class="panel-sub">Your account and dashboard access.</div>
+<div class="row"><div class="row-info"><div class="row-title">Discord authentication</div><div class="row-desc">Dashboard access is connected through Discord OAuth.</div></div><span>🔐</span></div>
+<div class="row"><div class="row-info"><div class="row-title">Session</div><div class="row-desc">Sign out of your current Lobby session.</div></div><a href="/api/logout" class="btn">Log out</a></div>
+<div class="row"><div class="row-info"><div class="row-title">Server access</div><div class="row-desc">Dashboard server selection is limited to servers returned by Discord OAuth.</div></div><span class="disabled">Discord</span></div>
+</section>
+<div class="footer"><button class="btn" onclick="resetSettings()">Reset</button><button class="btn primary" onclick="saveSettings()">Save Preferences</button></div>
+</div>
+</div>
+</div>
+</main>
+</div>
+<script>
+const ids=["dashName","language","timeFormat","accent","compact","autoRefresh","interval","timestamps","botName","showStatus","showLeaderboard"];
+const defaults={dashName:"Lobby",language:"English",timeFormat:"12",accent:"#8b5cf6",compact:false,autoRefresh:true,interval:"60",timestamps:true,botName:"Lobby",showStatus:true,showLeaderboard:true};
+function showPanel(id,btn){
+ document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
+ document.querySelectorAll(".settings-nav button").forEach(b=>b.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ btn.classList.add("active");
+}
+function getValues(){
+ const values={};
+ ids.forEach(id=>{
+  const el=document.getElementById(id);
+  values[id]=el.type==="checkbox"?el.checked:el.value;
+ });
+ return values;
+}
+function setValues(values){
+ ids.forEach(id=>{
+  const el=document.getElementById(id);
+  if(!(id in values))return;
+  if(el.type==="checkbox")el.checked=!!values[id];
+  else el.value=values[id];
+ });
+}
+function saveSettings(){
+ const values=getValues();
+ try{localStorage.setItem("lobby_dashboard_settings",JSON.stringify(values));}catch{}
+ applyAccent(values.accent);
+ alert("Preferences saved in this browser.");
+}
+function resetSettings(){
+ setValues(defaults);
+ try{localStorage.removeItem("lobby_dashboard_settings");}catch{}
+ applyAccent(defaults.accent);
+}
+function applyAccent(color){
+ document.documentElement.style.setProperty("--accent",color);
+}
+try{
+ const saved=localStorage.getItem("lobby_dashboard_settings");
+ if(saved){
+  const values=JSON.parse(saved);
+  setValues(values);
+  applyAccent(values.accent||defaults.accent);
+ }
+}catch{}
+</script>
+</body>
+</html>
