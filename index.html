@@ -3,515 +3,308 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#090711">
-<meta name="description" content="Lobby is your gaming and hangout community. Meet people, play games and join the conversation.">
-<title>Lobby — Your Community</title>
-
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#09090f">
+<title>Lobby | Community</title>
 <style>
-:root{
- --bg:#090711;--panel:#100d1a;--panel2:#151020;
- --purple:#a855f7;--violet:#7c3aed;--pink:#e879f9;
- --text:#f7f4ff;--muted:#aaa3b9;
- --border:rgba(255,255,255,.09)
-}
 *{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#09090f;--panel:#12121c;--purple:#a855f7;--muted:#a1a1b5;--border:rgba(255,255,255,.08)}
+body{background:var(--bg);color:#f5f3ff;font-family:Inter,Arial,sans-serif}
 html{scroll-behavior:smooth}
-body{
- background:var(--bg);color:var(--text);
- font-family:Inter,Arial,sans-serif;overflow-x:hidden
-}
-a{color:inherit;text-decoration:none}
-button{font-family:inherit}
-.container{width:min(1160px,90%);margin:auto}
-section{padding:110px 0;scroll-margin-top:90px}
-.gradient{
- background:linear-gradient(90deg,#d8b4fe,#a855f7,#e879f9);
- -webkit-background-clip:text;background-clip:text;color:transparent
-}
-.muted{color:var(--muted);line-height:1.8}
-.tag{
- color:#c084fc;font-size:12px;font-weight:800;
- letter-spacing:3px;margin-bottom:18px
-}
-.heading{font-size:clamp(34px,5vw,57px);letter-spacing:-2px;margin-bottom:18px}
-.center{text-align:center}
-.center .muted{max-width:650px;margin:auto}
-.grid{display:grid;gap:22px}
-.btn{
- display:inline-flex;justify-content:center;align-items:center;
- padding:15px 23px;border-radius:13px;font-weight:800;font-size:14px;
- background:linear-gradient(135deg,#9333ea,#6d28d9);
- border:1px solid rgba(255,255,255,.1);
- transition:.25s;cursor:pointer
-}
-.btn:hover{transform:translateY(-3px);box-shadow:0 12px 35px #7c3aed44}
-.btn.secondary{background:#ffffff08;border:1px solid var(--border)}
-.pill{
- display:inline-flex;align-items:center;gap:9px;
- border:1px solid #a855f733;background:#a855f710;
- border-radius:50px;padding:11px 15px;color:#e9d5ff;font-size:13px
-}
-.dot{width:8px;height:8px;border-radius:50%;background:#a855f7;box-shadow:0 0 12px #a855f7}
-
-/* Loader */
-#loader{
- position:fixed;inset:0;background:var(--bg);z-index:99999;
- display:flex;align-items:center;justify-content:center;
- transition:.6s
-}
-#loader.hide{opacity:0;visibility:hidden}
-.loadername{font-size:45px;font-weight:950;letter-spacing:-3px;text-align:center}
-.spinner{
- width:48px;height:48px;border:3px solid #292135;
- border-top-color:#a855f7;border-radius:50%;
- margin:25px auto;animation:spin .8s linear infinite
-}
-.loadtext{text-align:center;font-size:11px;letter-spacing:4px;color:var(--muted)}
-@keyframes spin{to{transform:rotate(360deg)}}
-
-/* Background */
-.background{
- position:fixed;inset:0;pointer-events:none;z-index:-2;overflow:hidden
-}
-.orb{
- position:absolute;width:550px;height:550px;border-radius:50%;
- background:radial-gradient(circle,#7c3aed26,transparent 70%);
- filter:blur(20px)
-}
-.orb.one{top:-300px;left:-150px}
-.orb.two{bottom:-300px;right:-150px;background:radial-gradient(circle,#a855f718,transparent 70%)}
-.gridbg{
- position:absolute;inset:0;
- background-image:linear-gradient(#ffffff04 1px,transparent 1px),
- linear-gradient(90deg,#ffffff04 1px,transparent 1px);
- background-size:60px 60px;
- mask-image:linear-gradient(to bottom,black,transparent 90%)
-}
-
-/* Nav */
-.nav{
- position:sticky;top:0;z-index:100;
- background:#090711c9;backdrop-filter:blur(20px);
- border-bottom:1px solid var(--border)
-}
-.navinner{height:76px;display:flex;justify-content:space-between;align-items:center}
-.logo{font-weight:950;font-size:26px;letter-spacing:-1.5px}
-.logo span{color:var(--purple)}
-.navlinks{display:flex;align-items:center;gap:27px}
-.navlinks a:not(.btn){color:#bbb3ca;font-size:14px;transition:.2s}
-.navlinks a:not(.btn):hover{color:white}
-.menu{display:none;border:0;background:none;color:white;font-size:26px;cursor:pointer}
-
-/* Hero */
-.hero{min-height:780px;display:flex;align-items:center;padding:120px 0 80px}
-.heroContent{max-width:850px}
-.hero h1{font-size:clamp(54px,9vw,100px);line-height:1.02;letter-spacing:-6px;margin:27px 0}
-.hero .muted{max-width:630px;font-size:17px}
-.heroactions{display:flex;gap:14px;flex-wrap:wrap;margin-top:34px}
-.heroextra{margin-top:65px;color:#777087;font-size:11px;letter-spacing:3px}
-.heroextra span{display:inline-block;animation:bounce 1.5s infinite}
-@keyframes bounce{50%{transform:translateY(5px)}}
-.heroimage{
- position:absolute;right:5%;top:20%;width:280px;height:280px;
- border-radius:50%;background:radial-gradient(circle,#a855f720,transparent 70%);
- pointer-events:none
-}
-
-/* Stats */
-.stats{grid-template-columns:repeat(3,1fr);margin-top:20px}
-.stat{
- border:1px solid var(--border);background:linear-gradient(145deg,#ffffff06,#ffffff01);
- border-radius:22px;padding:32px;transition:.3s
-}
-.stat:hover{transform:translateY(-5px);border-color:#a855f744}
-.stat h3{font-size:32px;margin-bottom:10px}
-.stat p{font-size:14px;color:var(--muted)}
-.statlabel{font-size:11px;letter-spacing:2px;color:#8d849f;margin-bottom:15px}
-
-/* Cards */
-.cards{grid-template-columns:repeat(3,1fr);margin-top:55px}
-.card{
- padding:32px;border:1px solid var(--border);border-radius:22px;
- background:linear-gradient(145deg,#ffffff06,#ffffff01);
- transition:.3s;position:relative;overflow:hidden
-}
-.card:hover{
- transform:translateY(-8px);border-color:#a855f744;
- box-shadow:0 20px 45px #7c3aed0c
-}
-.cardicon{
- display:grid;place-items:center;width:52px;height:52px;
- border-radius:16px;background:#a855f71a;font-size:24px;margin-bottom:24px
-}
-.card h3{font-size:20px;margin-bottom:14px}
-.card p{font-size:14px;line-height:1.85;color:var(--muted)}
-
-/* Commands */
-.commands{margin-top:45px;border:1px solid var(--border);border-radius:24px;background:#ffffff03;padding:30px}
-.command{
- display:flex;align-items:center;justify-content:space-between;
- gap:20px;padding:22px 0;border-bottom:1px solid #ffffff09
-}
-.command:last-child{border-bottom:0}
-.command code{
- background:#a855f714;color:#d8b4fe;padding:10px 14px;
- border-radius:10px;font-size:14px;white-space:nowrap
-}
-.command p{font-size:14px;color:var(--muted);text-align:right}
-
-/* Showcase */
-.showcase{grid-template-columns:1fr 1fr;align-items:center}
-.showbox{
- border:1px solid var(--border);border-radius:25px;padding:35px;
- background:linear-gradient(145deg,#151020,#0c0914)
-}
-.showbox h3{font-size:25px;margin-bottom:15px}
-.showrow{
- display:flex;align-items:center;gap:16px;
- padding:18px;margin-top:15px;border:1px solid #ffffff09;
- border-radius:16px;background:#ffffff03
-}
-.showrow .icon{font-size:25px}
-.showrow strong{display:block;margin-bottom:5px}
-.showrow small{color:var(--muted)}
-
-/* Discord */
-.discordbox{
- max-width:800px;margin:45px auto 0;
- border:1px solid var(--border);border-radius:25px;padding:35px;
- background:linear-gradient(145deg,#ffffff05,#ffffff01)
-}
-.discordbox iframe{width:350px;height:500px;display:block;margin:auto;max-width:100%;border-radius:15px}
-.widgetinfo{margin-top:22px;text-align:center;font-size:13px;color:var(--muted)}
-
-/* FAQ */
-.faq{max-width:800px;margin:50px auto 0}
-details{
- border:1px solid var(--border);background:#ffffff03;
- border-radius:17px;padding:23px;margin-bottom:15px;transition:.25s
-}
-details:hover{border-color:#a855f733}
-summary{list-style:none;cursor:pointer;font-weight:800}
-summary::-webkit-details-marker{display:none}
-summary:after{content:"+";float:right;color:#c084fc;font-size:21px}
-details[open] summary:after{content:"−"}
-details p{margin-top:18px;font-size:14px;line-height:1.8;color:var(--muted)}
-
-/* CTA */
-.cta{
- border:1px solid #a855f733;border-radius:30px;
- padding:75px 30px;text-align:center;
- background:radial-gradient(ellipse at center,#7c3aed20,#ffffff02)
-}
-.cta h2{font-size:clamp(35px,6vw,58px);letter-spacing:-2px;margin:20px 0}
-.cta .muted{margin-bottom:30px}
-
-/* Footer */
-footer{border-top:1px solid var(--border);padding:35px 0;color:#8f879f;font-size:13px}
-.footerinner{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
-.footerlinks{display:flex;gap:20px;flex-wrap:wrap}
+a{text-decoration:none;color:inherit}
+.bg{position:fixed;inset:0;z-index:-1;background:radial-gradient(circle at 15% 10%,rgba(128,65,255,.13),transparent 35%),radial-gradient(circle at 85% 60%,rgba(70,40,200,.1),transparent 35%)}
+nav{position:sticky;top:0;z-index:50;display:flex;justify-content:space-between;align-items:center;padding:18px 8%;background:rgba(9,9,15,.85);backdrop-filter:blur(15px);border-bottom:1px solid var(--border)}
+.brand{font-size:24px;font-weight:900;letter-spacing:-1px}
+.brand span{color:var(--purple)}
+.navlinks{display:flex;gap:24px;align-items:center;font-size:14px;color:var(--muted)}
+.navlinks a:hover{color:white}
+.btn{border:0;background:var(--purple);color:white;padding:13px 19px;border-radius:12px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:.2s}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.1)}
+.btn.secondary{background:rgba(255,255,255,.04);border:1px solid var(--border)}
+.hero{text-align:center;padding:105px 20px 75px}
+.pill{display:inline-block;padding:9px 15px;border:1px solid var(--border);border-radius:99px;color:#d8b4fe;background:rgba(255,255,255,.03);margin-bottom:26px;font-size:13px}
+h1{font-size:clamp(50px,8vw,85px);letter-spacing:-4px;line-height:1.05;margin-bottom:20px}
+.gradient{background:linear-gradient(100deg,#c084fc,#818cf8,#e879f9);background-clip:text;-webkit-background-clip:text;color:transparent}
+.hero p{color:var(--muted);line-height:1.8;max-width:620px;margin:auto}
+.actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:30px}
+.section{padding:75px 8%;max-width:1400px;margin:auto}
+.head{text-align:center;margin-bottom:40px}
+.head h2{font-size:36px;letter-spacing:-1px;margin-bottom:12px}
+.head p{color:var(--muted);line-height:1.7}
+.panel{background:rgba(18,18,28,.85);border:1px solid var(--border);border-radius:22px;padding:26px}
+.dashboard{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.paneltop{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px}
+.status{color:#86efac;font-size:12px}
+.server{display:flex;gap:18px;align-items:center;margin-bottom:25px}
+.servericon{height:75px;width:75px;border-radius:22px;background:linear-gradient(135deg,#7c3aed,#c084fc);display:grid;place-items:center;font-size:30px;font-weight:900;overflow:hidden}
+.servericon img{width:100%;height:100%;object-fit:cover}
+.serverinfo h3{font-size:22px;margin-bottom:8px}
+.serverinfo p{font-size:13px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{background:rgba(255,255,255,.035);border:1px solid var(--border);padding:18px;border-radius:15px}
+.stat small{display:block;color:var(--muted);margin-bottom:10px}
+.stat strong{font-size:30px}
+.purple{color:#c084fc}
+.green{color:#4ade80}
+.widget iframe{width:100%;height:420px;border:0;border-radius:14px}
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.feature{background:rgba(255,255,255,.025);border:1px solid var(--border);border-radius:20px;padding:26px;transition:.2s}
+.feature:hover{transform:translateY(-4px);border-color:rgba(168,85,247,.3)}
+.feature .icon{font-size:28px;margin-bottom:16px}
+.feature h3{margin-bottom:12px}
+.feature p{font-size:14px;line-height:1.8;color:var(--muted)}
+.cta{text-align:center;padding:55px 25px;border:1px solid rgba(168,85,247,.2);border-radius:25px;background:radial-gradient(circle at top,rgba(168,85,247,.15),transparent 70%),rgba(255,255,255,.02)}
+.cta h2{font-size:38px;margin-bottom:15px}
+.cta p{color:var(--muted);margin-bottom:25px;line-height:1.7}
+footer{border-top:1px solid var(--border);padding:30px 8%;display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:13px}
 footer a:hover{color:white}
-
-/* Reveal */
-.reveal{opacity:0;transform:translateY(25px);transition:opacity .7s,transform .7s}
-.reveal.visible{opacity:1;transform:translateY(0)}
-
-/* Top button */
-#top{
- position:fixed;bottom:25px;right:25px;width:50px;height:50px;
- border-radius:15px;background:linear-gradient(135deg,#9333ea,#6d28d9);
- color:white;border:1px solid #ffffff20;font-size:24px;cursor:pointer;
- opacity:0;visibility:hidden;transform:translateY(20px);
- transition:.3s;z-index:9999
-}
-#top.show{opacity:1;visibility:visible;transform:translateY(0)}
-#top:hover{transform:translateY(-5px)}
-
-/* Responsive */
+.reveal{opacity:0;transform:translateY(15px);transition:.6s}
+.reveal.visible{opacity:1;transform:none}
+.toast{position:fixed;bottom:25px;left:50%;transform:translate(-50%,20px);opacity:0;background:#1b1b27;border:1px solid var(--border);padding:14px 20px;border-radius:12px;transition:.3s;z-index:100}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+/* Leaderboard */
+.leaderboard{overflow:hidden}
+.lbrow{display:grid;grid-template-columns:60px 1fr 100px 100px;align-items:center;gap:14px;padding:17px;border-bottom:1px solid var(--border)}
+.lbrow:last-child{border-bottom:0}
+.lbhead{color:var(--muted);font-size:12px}
+.rank{font-size:20px;font-weight:900;text-align:center}
+.player{display:flex;align-items:center;gap:12px}
+.avatar{width:43px;height:43px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(135deg,#7c3aed,#c084fc);font-weight:900}
+.playername{font-weight:800}
+.playerdesc{font-size:12px;color:var(--muted);margin-top:4px}
+.xp{text-align:right;font-weight:800}
+.level{text-align:right;color:#c084fc;font-weight:800}
+.top3{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-bottom:22px}
+.podium{border:1px solid var(--border);border-radius:20px;background:rgba(255,255,255,.025);padding:25px 15px;text-align:center}
+.podium:nth-child(2){border-color:rgba(168,85,247,.4);background:rgba(168,85,247,.07)}
+.podium .avatar{margin:0 auto 12px;width:58px;height:58px;border-radius:20px;font-size:20px}
+.podium h3{font-size:16px;margin-bottom:8px}
+.podium p{color:var(--muted);font-size:13px}
+.podium .medal{font-size:25px;margin-bottom:12px}
 @media(max-width:850px){
- .cards{grid-template-columns:1fr 1fr}
- .showcase{grid-template-columns:1fr}
- .menu{display:block}
- .navlinks{
-  display:none;position:absolute;top:76px;left:0;right:0;
-  padding:25px;background:#0b0813;border-bottom:1px solid var(--border);
-  flex-direction:column;align-items:stretch
- }
- .navlinks.open{display:flex}
- .heroimage{opacity:.3;right:-100px}
- .hero h1{letter-spacing:-4px}
+.dashboard{grid-template-columns:1fr}
+.features{grid-template-columns:1fr 1fr}
+.navlinks{gap:14px}
+.top3{grid-template-columns:1fr}
 }
 @media(max-width:600px){
- section{padding:80px 0}
- .cards,.stats{grid-template-columns:1fr}
- .hero{min-height:auto;padding:105px 0 80px}
- .hero h1{font-size:58px;letter-spacing:-4px}
- .heroactions{flex-direction:column}
- .heroactions a{width:100%}
- .command{flex-direction:column;align-items:flex-start}
- .command p{text-align:left}
- .cta{padding:50px 20px}
- .footerinner{flex-direction:column}
-}
-@media(prefers-reduced-motion:reduce){
- *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+nav{padding:16px 5%}
+.navlinks a:not(.btn){display:none}
+.section{padding:55px 5%}
+.hero{padding:80px 20px 60px}
+h1{letter-spacing:-3px}
+.features{grid-template-columns:1fr}
+.head h2{font-size:29px}
+.panel{padding:20px}
+.lbrow{grid-template-columns:40px 1fr 70px;gap:8px;padding:12px}
+.lbrow .level{display:none}
+.lbrow .playername{font-size:13px}
+.lbrow .avatar{width:36px;height:36px}
+.lbrow .xp{font-size:13px}
+.lbhead{font-size:10px}
+.cta h2{font-size:30px}
+footer{flex-direction:column;gap:15px;text-align:center}
 }
 </style>
 </head>
-
 <body>
+<div class="bg"></div>
 
-<div id="loader">
- <div>
-  <div class="loadername">LOBBY<span class="gradient">.</span></div>
-  <div class="spinner"></div>
-  <div class="loadtext">ENTERING LOBBY</div>
- </div>
+<nav>
+<a class="brand" href="#">LO<span>BBY</span></a>
+<div class="navlinks">
+<a href="#dashboard">Dashboard</a>
+<a href="#leaderboard">Leaderboard</a>
+<a href="#features">Features</a>
+<a class="btn" href="https://discord.gg/98amzKrGJU" target="_blank">Join ↗</a>
 </div>
-
-<div class="background">
- <div class="gridbg"></div>
- <div class="orb one"></div>
- <div class="orb two"></div>
-</div>
-
-<!-- NAV -->
-<nav class="nav">
- <div class="container navinner">
-  <a class="logo" href="#">Lobby<span>.</span></a>
-  <button class="menu" id="menu" aria-label="Toggle menu">☰</button>
-  <div class="navlinks" id="navlinks">
-   <a href="#features">Features</a>
-   <a href="#commands">Commands</a>
-   <a href="#about">About</a>
-   <a href="#community">Community</a>
-   <a href="#faq">FAQ</a>
-   <a class="btn" href="https://discord.gg/98amzKrGJU">Join Discord ↗</a>
-  </div>
- </div>
 </nav>
 
-<!-- HERO -->
-<section class="hero">
- <div class="container">
-  <div class="heroContent reveal">
-   <div class="pill"><span class="dot"></span> YOUR COMMUNITY STARTS HERE</div>
-   <h1>Find your place.<br><span class="gradient">Enter Lobby.</span></h1>
-   <p class="muted">Gaming, conversations, new friendships and fun. Welcome to a community where there's always something to do.</p>
-   <div class="heroactions">
-    <a class="btn" href="https://discord.gg/98amzKrGJU">Join the Community ↗</a>
-    <a class="btn secondary" href="#features">Discover Lobby ↓</a>
-   </div>
-   <div class="heroextra">SCROLL TO EXPLORE <span>↓</span></div>
-  </div>
-  <div class="heroimage"></div>
- </div>
+<header class="hero">
+<div class="pill">✦ The Lobby Community</div>
+<h1>Your place.<br>Your <span class="gradient">community.</span></h1>
+<p>Game, hangout, connect and meet new people. Find your place in Lobby.</p>
+<div class="actions">
+<a href="https://discord.gg/98amzKrGJU" target="_blank" class="btn">Join Lobby ↗</a>
+<button class="btn secondary" onclick="copyInvite()">Copy Invite</button>
+</div>
+</header>
+
+<section class="section reveal" id="dashboard">
+<div class="head">
+<h2>Community <span class="gradient">Dashboard</span></h2>
+<p>Check out the community and jump in.</p>
+</div>
+<div class="dashboard">
+<div class="panel">
+<div class="paneltop">
+<h3>Server Overview</h3>
+<span class="status" id="statusText">● Connecting</span>
+</div>
+<div class="server">
+<div class="servericon" id="serverIcon">L</div>
+<div class="serverinfo">
+<h3 id="serverName">Lobby</h3>
+<p>Official Community</p>
+</div>
+</div>
+<div class="stats">
+<div class="stat"><small>Members</small><strong class="purple" id="members">--</strong></div>
+<div class="stat"><small>Online</small><strong class="green" id="online">--</strong></div>
+</div>
+<div class="actions">
+<a class="btn" href="https://discord.gg/98amzKrGJU" target="_blank">Join Server ↗</a>
+<button class="btn secondary" onclick="copyInvite()">Copy Invite</button>
+</div>
+<p id="updated" style="color:var(--muted);font-size:12px;margin-top:16px">Waiting for data...</p>
+</div>
+<div class="panel widget">
+<div class="paneltop"><h3>Discord</h3><span class="status">● Widget</span></div>
+<iframe src="https://discord.com/widget?id=1575597973478580324&theme=dark" allowtransparency="true" sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts" loading="lazy"></iframe>
+</div>
+</div>
 </section>
 
-<!-- STATS -->
-<section>
- <div class="container">
-  <div class="stats grid reveal">
-   <div class="stat">
-    <div class="statlabel">COMMUNITY</div>
-    <h3 class="gradient" id="members">Loading...</h3>
-    <p>Discord Members</p>
-   </div>
-   <div class="stat">
-    <div class="statlabel">ACTIVITY</div>
-    <h3 class="gradient" id="online">Loading...</h3>
-    <p>Online members</p>
-   </div>
-   <div class="stat">
-    <div class="statlabel">COMMUNITY ACCESS</div>
-    <h3 class="gradient">24/7</h3>
-    <p>Join whenever you want</p>
-   </div>
-  </div>
- </div>
+<section class="section reveal" id="leaderboard">
+<div class="head">
+<h2>Lobby <span class="gradient">Leaderboard</span></h2>
+<p>Our example rankings — connected XP data will come later.</p>
+</div>
+
+<div class="top3">
+<div class="podium">
+<div class="medal">🥈</div>
+<div class="avatar">2</div>
+<h3>Member Two</h3>
+<p>8,500 XP · Level 25</p>
+</div>
+<div class="podium">
+<div class="medal">🥇</div>
+<div class="avatar">1</div>
+<h3>Member One</h3>
+<p>12,400 XP · Level 35</p>
+</div>
+<div class="podium">
+<div class="medal">🥉</div>
+<div class="avatar">3</div>
+<h3>Member Three</h3>
+<p>6,900 XP · Level 20</p>
+</div>
+</div>
+
+<div class="panel leaderboard">
+<div class="lbrow lbhead">
+<div>RANK</div><div>MEMBER</div><div style="text-align:right">XP</div><div style="text-align:right">LEVEL</div>
+</div>
+
+<div class="lbrow">
+<div class="rank">#1</div>
+<div class="player"><div class="avatar">1</div><div><div class="playername">Member One</div><div class="playerdesc">Top member</div></div></div>
+<div class="xp">12,400</div><div class="level">Lv. 35</div>
+</div>
+
+<div class="lbrow">
+<div class="rank">#2</div>
+<div class="player"><div class="avatar">2</div><div><div class="playername">Member Two</div><div class="playerdesc">Community member</div></div></div>
+<div class="xp">8,500</div><div class="level">Lv. 25</div>
+</div>
+
+<div class="lbrow">
+<div class="rank">#3</div>
+<div class="player"><div class="avatar">3</div><div><div class="playername">Member Three</div><div class="playerdesc">Community member</div></div></div>
+<div class="xp">6,900</div><div class="level">Lv. 20</div>
+</div>
+
+<div class="lbrow">
+<div class="rank">#4</div>
+<div class="player"><div class="avatar">4</div><div><div class="playername">Member Four</div><div class="playerdesc">Community member</div></div></div>
+<div class="xp">5,200</div><div class="level">Lv. 15</div>
+</div>
+
+<div class="lbrow">
+<div class="rank">#5</div>
+<div class="player"><div class="avatar">5</div><div><div class="playername">Member Five</div><div class="playerdesc">Community member</div></div></div>
+<div class="xp">2,800</div><div class="level">Lv. 10</div>
+</div>
+</div>
 </section>
 
-<!-- FEATURES -->
-<section id="features">
- <div class="container">
-  <div class="center reveal">
-   <div class="tag">WHAT WE OFFER</div>
-   <h2 class="heading">Built for <span class="gradient">everyone.</span></h2>
-   <p class="muted">A community for gaming, chilling, chatting and making new friends.</p>
-  </div>
-  <div class="cards grid">
-   <div class="card reveal"><div class="cardicon">🎮</div><h3>Gaming</h3><p>Find teammates, share games and play with other members of the community.</p></div>
-   <div class="card reveal"><div class="cardicon">💬</div><h3>Hangout</h3><p>Chat, chill, share memes and make new friendships.</p></div>
-   <div class="card reveal"><div class="cardicon">🎉</div><h3>Events</h3><p>Join community activities and participate in special events.</p></div>
-   <div class="card reveal"><div class="cardicon">🤖</div><h3>Bot Commands</h3><p>Discover useful bot features, tools and interactive commands.</p></div>
-   <div class="card reveal"><div class="cardicon">🏆</div><h3>Progression</h3><p>Chat, level up and progress through community ranks.</p></div>
-   <div class="card reveal"><div class="cardicon">🌐</div><h3>Community</h3><p>Meet people, make connections and find your place.</p></div>
-  </div>
- </div>
+<section class="section reveal" id="features">
+<div class="head">
+<h2>Inside <span class="gradient">Lobby</span></h2>
+<p>There's always something to do.</p>
+</div>
+<div class="features">
+<div class="feature"><div class="icon">🎮</div><h3>Gaming</h3><p>Find teammates, play games and share your gaming moments.</p></div>
+<div class="feature"><div class="icon">💬</div><h3>Hangout</h3><p>Chat, chill in voice and meet new people.</p></div>
+<div class="feature"><div class="icon">🏆</div><h3>Level Up</h3><p>Stay active, gain XP and climb the rankings.</p></div>
+<div class="feature"><div class="icon">🤝</div><h3>Community</h3><p>Make connections and become part of Lobby.</p></div>
+<div class="feature"><div class="icon">⚡</div><h3>Events</h3><p>Join community events and activities.</p></div>
+<div class="feature"><div class="icon">🌟</div><h3>Your Place</h3><p>Whether you're gaming or chatting, you're welcome here.</p></div>
+</div>
 </section>
 
-<!-- COMMANDS -->
-<section id="commands">
- <div class="container">
-  <div class="center reveal">
-   <div class="tag">BOT FEATURES</div>
-   <h2 class="heading">Explore the <span class="gradient">commands.</span></h2>
-   <p class="muted">Discover tools designed to help you enjoy your community experience.</p>
-  </div>
-  <div class="commands reveal">
-   <div class="command"><code>/help</code><p>Explore the available bot commands.</p></div>
-   <div class="command"><code>/profile</code><p>View your profile and progress.</p></div>
-   <div class="command"><code>/rank</code><p>Check your rank and XP.</p></div>
-   <div class="command"><code>/leaderboard</code><p>Check the community leaderboard.</p></div>
-   <div class="command"><code>/support</code><p>Find help and support.</p></div>
-  </div>
- </div>
+<section class="section reveal">
+<div class="cta">
+<h2>Join <span class="gradient">Lobby.</span></h2>
+<p>Your next conversation, gaming session or friendship starts here.</p>
+<a class="btn" href="https://discord.gg/98amzKrGJU" target="_blank">Join the Community ↗</a>
+</div>
 </section>
 
-<!-- ABOUT -->
-<section id="about">
- <div class="container showcase grid">
-  <div class="reveal">
-   <div class="tag">WELCOME TO LOBBY</div>
-   <h2 class="heading">A place to <span class="gradient">connect.</span></h2>
-   <p class="muted">Whether you're looking for people to play with, someone to talk to or just a place to relax, Lobby brings it together.</p>
-   <div style="margin-top:30px"><a class="btn" href="https://discord.gg/98amzKrGJU">Join us ↗</a></div>
-  </div>
-  <div class="showbox reveal">
-   <h3>Inside the community</h3>
-   <p class="muted">There's always a reason to jump in.</p>
-   <div class="showrow"><div class="icon">🎮</div><div><strong>Play together</strong><small>Meet players and team up.</small></div></div>
-   <div class="showrow"><div class="icon">💬</div><div><strong>Talk together</strong><small>Share, chat and chill.</small></div></div>
-   <div class="showrow"><div class="icon">✨</div><div><strong>Be part of it</strong><small>Get involved in Lobby.</small></div></div>
-  </div>
- </div>
-</section>
-
-<!-- DISCORD -->
-<section id="community">
- <div class="container">
-  <div class="center reveal">
-   <div class="tag">LIVE DISCORD</div>
-   <h2 class="heading">See who's <span class="gradient">in Lobby.</span></h2>
-   <p class="muted">Take a look inside our server and join the community.</p>
-  </div>
-  <div class="discordbox reveal">
-   <iframe src="https://discord.com/widget?id=1575597973478580324&theme=dark"
-    allowtransparency="true" frameborder="0"
-    sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts">
-   </iframe>
-   <p class="widgetinfo">Join our Discord to get involved.</p>
-  </div>
- </div>
-</section>
-
-<!-- FAQ -->
-<section id="faq">
- <div class="container">
-  <div class="center reveal">
-   <div class="tag">FAQ</div>
-   <h2 class="heading">Questions & <span class="gradient">answers.</span></h2>
-   <p class="muted">Everything you need to know before joining.</p>
-  </div>
-  <div class="faq reveal">
-   <details><summary>What is Lobby?</summary><p>Lobby is a gaming and hangout Discord community where members can chat, play, make friends and participate in community activities.</p></details>
-   <details><summary>How do I join?</summary><p>Click one of the Join Discord buttons to join our server.</p></details>
-   <details><summary>Is joining free?</summary><p>Yes, joining our Discord community is free.</p></details>
-   <details><summary>What can I do in Lobby?</summary><p>Chat, game, meet people, use bot features and participate in community activities.</p></details>
-   <details><summary>How can I get help?</summary><p>Join the server and use the appropriate support channels.</p></details>
-  </div>
- </div>
-</section>
-
-<!-- CTA -->
-<section>
- <div class="container">
-  <div class="cta reveal">
-   <div class="tag">YOUR INVITATION</div>
-   <h2>Ready to join <span class="gradient">Lobby?</span></h2>
-   <p class="muted">Meet the community. Find your people. Get started.</p>
-   <a class="btn" href="https://discord.gg/98amzKrGJU">Join Lobby Now ↗</a>
-  </div>
- </div>
-</section>
-
-<!-- FOOTER -->
 <footer>
- <div class="container footerinner">
-  <div><strong style="color:white">Lobby.</strong> © 2026</div>
-  <div class="footerlinks">
-   <a href="#features">Features</a>
-   <a href="#community">Community</a>
-   <a href="https://discord.gg/98amzKrGJU">Discord</a>
-  </div>
- </div>
+<a class="brand" href="#">LO<span>BBY</span></a>
+<p>Built for the community.</p>
+<a href="https://discord.gg/98amzKrGJU" target="_blank">Discord ↗</a>
 </footer>
 
-<button id="top" aria-label="Back to top">↑</button>
+<div class="toast" id="toast">Invite copied!</div>
 
 <script>
-/* Loader */
-window.addEventListener("load",()=>{
- setTimeout(()=>document.getElementById("loader").classList.add("hide"),600);
-});
+const INVITE="https://discord.gg/98amzKrGJU";
 
-/* Mobile menu */
-const menu=document.getElementById("menu");
-const navlinks=document.getElementById("navlinks");
-
-menu.addEventListener("click",()=>{
- navlinks.classList.toggle("open");
-});
-
-navlinks.querySelectorAll("a").forEach(a=>{
- a.addEventListener("click",()=>navlinks.classList.remove("open"));
-});
-
-/* Scroll reveal */
-const revealObserver=new IntersectionObserver(entries=>{
- entries.forEach(entry=>{
-  if(entry.isIntersecting){
-   entry.target.classList.add("visible");
-   revealObserver.unobserve(entry.target);
-  }
- });
-},{threshold:.12});
-
-document.querySelectorAll(".reveal").forEach(el=>revealObserver.observe(el));
-
-/* Back to top */
-const topButton=document.getElementById("top");
-
-window.addEventListener("scroll",()=>{
- topButton.classList.toggle("show",window.scrollY>400);
-});
-
-topButton.addEventListener("click",()=>{
- window.scrollTo({top:0,behavior:"smooth"});
-});
-
-/* Live Discord data */
 async function loadDiscord(){
- try{
-  const response=await fetch("/api/discord");
-  if(!response.ok)throw new Error("API unavailable");
-  const data=await response.json();
-
-  document.getElementById("members").textContent=
-   data.members!=null?Number(data.members).toLocaleString():"Unavailable";
-
-  document.getElementById("online").textContent=
-   data.online!=null?Number(data.online).toLocaleString():"Unavailable";
- }catch(error){
-  document.getElementById("members").textContent="Join us";
-  document.getElementById("online").textContent="Live";
- }
+const status=document.getElementById("statusText");
+const updated=document.getElementById("updated");
+try{
+const r=await fetch("/api/discord",{cache:"no-store"});
+if(!r.ok)throw Error();
+const d=await r.json();
+document.getElementById("serverName").textContent=d.name||"Lobby";
+document.getElementById("members").textContent=typeof d.members==="number"?d.members.toLocaleString():"--";
+document.getElementById("online").textContent=typeof d.online==="number"?d.online.toLocaleString():"--";
+if(d.icon){
+document.getElementById("serverIcon").innerHTML='<img alt="Server icon" src="'+d.icon+'">';
+}else{
+document.getElementById("serverIcon").textContent=(d.name||"L").charAt(0);
 }
-
+status.textContent="● Live";
+updated.textContent="Updated "+new Date().toLocaleTimeString();
+}catch(e){
+status.textContent="● Unavailable";
+updated.textContent="Live data unavailable.";
+}
+}
+async function copyInvite(){
+try{
+await navigator.clipboard.writeText(INVITE);
+const t=document.getElementById("toast");
+t.classList.add("show");
+setTimeout(()=>t.classList.remove("show"),2200);
+}catch(e){window.prompt("Copy invite:",INVITE)}
+}
 loadDiscord();
 setInterval(loadDiscord,60000);
-</script>
 
+const observer=new IntersectionObserver(entries=>{
+entries.forEach(e=>{
+if(e.isIntersecting){
+e.target.classList.add("visible");
+observer.unobserve(e.target);
+}
+});
+},{threshold:.12});
+document.querySelectorAll(".reveal").forEach(e=>observer.observe(e));
+</script>
 </body>
 </html>
