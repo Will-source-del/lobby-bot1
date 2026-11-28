@@ -1,4 +1,3 @@
-
 import { getSession } from "./_lib.js";
 
 export default async function handler(req, res) {
@@ -8,8 +7,9 @@ export default async function handler(req, res) {
     return res.status(401).json({ loggedIn: false });
   }
 
-  res.json({
+  res.status(200).json({
     loggedIn: true,
-    user
+    user,
+    guilds: user.guilds || []
   });
 }
