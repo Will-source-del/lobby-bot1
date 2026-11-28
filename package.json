@@ -1,0 +1,15 @@
+
+{
+  "name": "lobby-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node discord.js",
+    "deploy": "node discord.js"
+  },
+  "dependencies": {
+    "discord.js": "^14.22.1",
+    "express": "^5.1.0"
+  }
+}
