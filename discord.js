@@ -82,12 +82,45 @@ async function getGuild(guildId) {
   return client.guilds.fetch(guildId);
 }
 
+/* HEALTH */
+
 app.get("/health", (req, res) => {
   res.json({
     online: client.isReady(),
     name: client.user?.tag || null
   });
 });
+
+/* SERVER INSTALLATION CHECK */
+
+app.get("/check", authorized, async (req, res) => {
+  try {
+    const guildId = getGuildId(req, res);
+    if (!guildId) return;
+
+    if (!client.isReady()) {
+      return res.status(503).json({
+        installed: false,
+        error: "Bot is not ready"
+      });
+    }
+
+    const guild = await client.guilds.fetch(guildId);
+
+    res.json({
+      installed: true,
+      guildId: guild.id,
+      name: guild.name
+    });
+  } catch {
+    res.status(404).json({
+      installed: false,
+      error: "Lobby is not in this server"
+    });
+  }
+});
+
+/* DASHBOARD */
 
 app.get("/dashboard", authorized, async (req, res) => {
   try {
@@ -122,6 +155,8 @@ app.get("/dashboard", authorized, async (req, res) => {
   }
 });
 
+/* CHANNELS */
+
 app.get("/channels", authorized, async (req, res) => {
   try {
     const guildId = getGuildId(req, res);
@@ -146,6 +181,8 @@ app.get("/channels", authorized, async (req, res) => {
   }
 });
 
+/* ROLES */
+
 app.get("/roles", authorized, async (req, res) => {
   try {
     const guildId = getGuildId(req, res);
@@ -168,6 +205,8 @@ app.get("/roles", authorized, async (req, res) => {
     res.status(500).json({ error: "Failed to load roles" });
   }
 });
+
+/* MEMBERS */
 
 app.get("/members", authorized, async (req, res) => {
   try {
@@ -192,6 +231,8 @@ app.get("/members", authorized, async (req, res) => {
     res.status(500).json({ error: "Failed to load members" });
   }
 });
+
+/* LEADERBOARD */
 
 app.get("/leaderboard", authorized, async (req, res) => {
   try {
@@ -234,6 +275,8 @@ app.get("/leaderboard", authorized, async (req, res) => {
   }
 });
 
+/* XP */
+
 app.get("/xp/:userId", authorized, (req, res) => {
   const guildId = getGuildId(req, res);
   if (!guildId) return;
@@ -268,6 +311,8 @@ app.post("/xp/:userId", authorized, (req, res) => {
     level: getLevel(xpData[key].xp)
   });
 });
+
+/* START */
 
 app.listen(PORT, () => {
   console.log(`Dashboard bot API listening on ${PORT}`);
