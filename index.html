@@ -47,6 +47,13 @@ h1{font-size:32px;margin-bottom:10px;letter-spacing:-1px}
 .error{color:#f87171}
 footer{color:var(--muted);padding:20px}
 #notice{margin-bottom:20px;color:var(--muted)}
+.server-select{width:100%;background:#0c0c15;border:1px solid var(--border);color:white;border-radius:12px;padding:13px;margin-top:15px;font:inherit}
+.server-option{background:#12121c;color:white}
+.server-row{display:flex;align-items:center;gap:12px;padding:15px;border:1px solid var(--border);border-radius:12px;margin-top:12px}
+.server-icon{width:48px;height:48px;border-radius:12px;background:#7c3aed;object-fit:cover}
+.server-info{flex:1;min-width:0}
+.server-info strong{display:block;overflow:hidden;text-overflow:ellipsis}
+.server-info small{color:var(--muted)}
 @media(max-width:950px){.cards{grid-template-columns:1fr 1fr}.layout{grid-template-columns:190px 1fr}}
 @media(max-width:650px){.layout{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--border);display:flex;overflow:auto;gap:5px;padding:12px}.side{white-space:nowrap;margin:0}main{padding:25px 5%}.cards,.grid2{grid-template-columns:1fr}nav{padding:15px 5%}h1{font-size:27px}.table th,.table td{padding:9px;font-size:13px}.nav-actions{gap:7px}.nav-actions .btn{padding:9px 11px;font-size:13px}}
 </style>
@@ -55,17 +62,8 @@ footer{color:var(--muted);padding:20px}
 
 <nav>
 <a class="brand" href="#">LO<span>BBY</span></a>
-
 <div class="nav-actions">
-<a
-  class="btn invite"
-  href="https://discord.com/oauth2/authorize?client_id=1575632588016459827&permissions=268512272&integration_type=0&scope=bot+applications.commands"
-  target="_blank"
-  rel="noopener noreferrer"
->
-  <span>＋</span> Add Server
-</a>
-
+<a class="btn invite" href="https://discord.com/oauth2/authorize?client_id=1575632588016459827&permissions=268512272&integration_type=0&scope=bot+applications.commands" target="_blank" rel="noopener noreferrer">＋ Add Server</a>
 <div id="navUser" class="user hidden">
 <img class="avatar" id="navAvatar">
 <span id="navName"></span>
@@ -78,15 +76,9 @@ footer{color:var(--muted);padding:20px}
 <div style="font-size:55px;margin-bottom:20px">🎮</div>
 <h1>Lobby Dashboard</h1>
 <p class="subtitle" style="margin-top:12px">Connect your Discord account to access the dashboard.</p>
-
 <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap">
 <a href="/api/login" class="btn">Login with Discord</a>
-<a
-class="btn invite"
-href="https://discord.com/oauth2/authorize?client_id=1575632588016459827&permissions=268512272&integration_type=0&scope=bot+applications.commands"
-target="_blank"
-rel="noopener noreferrer"
->＋ Add Server</a>
+<a class="btn invite" href="https://discord.com/oauth2/authorize?client_id=1575632588016459827&permissions=268512272&integration_type=0&scope=bot+applications.commands" target="_blank" rel="noopener noreferrer">＋ Add Server</a>
 </div>
 </div>
 
@@ -105,6 +97,16 @@ rel="noopener noreferrer"
 <section class="page active" id="overview">
 <h1>Dashboard</h1>
 <p class="subtitle">Your community overview.</p>
+
+<div class="panel">
+<h3>Manage a Server</h3>
+<p class="muted" style="margin-top:10px">Choose a server you own or have permission to manage.</p>
+<select id="guildSelect" class="server-select" onchange="selectGuild(this.value)">
+<option value="">Loading servers...</option>
+</select>
+<div id="guildPreview"></div>
+<p class="muted" style="font-size:13px;margin-top:14px">Server switching and server-specific management will be connected in the next backend update.</p>
+</div>
 
 <div class="panel">
 <div class="user">
@@ -131,46 +133,36 @@ rel="noopener noreferrer"
 <div><strong id="accountName"></strong><p class="muted" id="accountId"></p></div>
 </div>
 </div>
-
 <div class="panel">
 <h3>Bot connection</h3>
 <p id="botDetails" class="muted" style="margin-top:15px">Waiting...</p>
 </div>
 </div>
-
 <button class="secondary" onclick="refreshAll()">↻ Refresh Dashboard</button>
 </section>
 
 <section class="page" id="leaderboard">
 <h1>Leaderboard</h1>
 <p class="subtitle">Community XP rankings.</p>
-<div class="panel">
-<div id="leaderboardList">Loading leaderboard...</div>
-</div>
+<div class="panel"><div id="leaderboardList">Loading leaderboard...</div></div>
 </section>
 
 <section class="page" id="members">
 <h1>Members</h1>
 <p class="subtitle">Member sample retrieved from Discord.</p>
-<div class="panel">
-<div id="membersList">Loading members...</div>
-</div>
+<div class="panel"><div id="membersList">Loading members...</div></div>
 </section>
 
 <section class="page" id="channels">
 <h1>Channels</h1>
 <p class="subtitle">Server channels and categories.</p>
-<div class="panel">
-<div id="channelsList">Loading channels...</div>
-</div>
+<div class="panel"><div id="channelsList">Loading channels...</div></div>
 </section>
 
 <section class="page" id="roles">
 <h1>Roles</h1>
 <p class="subtitle">Server role overview.</p>
-<div class="panel">
-<div id="rolesList">Loading roles...</div>
-</div>
+<div class="panel"><div id="rolesList">Loading roles...</div></div>
 </section>
 
 <footer>Lobby Dashboard · Live API data</footer>
@@ -181,12 +173,18 @@ rel="noopener noreferrer"
 const pages=["overview","leaderboard","members","channels","roles"];
 let userData=null;
 let serverData=null;
+let manageableGuilds=[];
 
 function avatarURL(user){
 if(user.avatar){
 return `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=128`;
 }
-return `https://cdn.discordapp.com/embed/avatars/0.png`;
+return "https://cdn.discordapp.com/embed/avatars/0.png";
+}
+
+function guildIconURL(guild){
+if(!guild.icon)return null;
+return `https://cdn.discordapp.com/icons/${guild.id}/${guild.icon}.png?size=128`;
 }
 
 async function api(url){
@@ -200,6 +198,45 @@ document.getElementById(container).innerHTML=
 '<p class="error">Unable to load data. '+String(error).replace(/[<>]/g,"")+'</p>';
 }
 
+function renderGuildSelector(guilds){
+const select=document.getElementById("guildSelect");
+const preview=document.getElementById("guildPreview");
+
+manageableGuilds=guilds||[];
+
+if(!manageableGuilds.length){
+select.innerHTML='<option value="">No manageable servers found</option>';
+preview.innerHTML='<p class="muted" style="margin-top:12px">No servers were returned. Try logging in again.</p>';
+return;
+}
+
+select.innerHTML=manageableGuilds.map(g=>`
+<option value="${safe(g.id)}">${safe(g.name)}</option>
+`).join("");
+
+select.value=manageableGuilds[0].id;
+selectGuild(select.value);
+}
+
+function selectGuild(id){
+const guild=manageableGuilds.find(g=>g.id===id);
+const preview=document.getElementById("guildPreview");
+if(!guild){preview.innerHTML="";return;}
+
+const icon=guildIconURL(guild);
+
+preview.innerHTML=`
+<div class="server-row">
+${icon?`<img class="server-icon" src="${icon}">`:`<div class="server-icon" style="display:grid;place-items:center;font-size:20px">🏠</div>`}
+<div class="server-info">
+<strong>${safe(guild.name)}</strong>
+<small>${guild.owner?"Server owner":"Manage server permission"}</small>
+</div>
+<span class="badge">Selected</span>
+</div>
+`;
+}
+
 async function init(){
 try{
 const me=await api("/api/me");
@@ -209,6 +246,8 @@ return;
 }
 
 userData=me.user;
+manageableGuilds=me.guilds||[];
+
 document.getElementById("loginScreen").classList.add("hidden");
 document.getElementById("app").classList.remove("hidden");
 document.getElementById("navUser").classList.remove("hidden");
@@ -219,6 +258,7 @@ document.getElementById("accountAvatar").src=avatarURL(userData);
 document.getElementById("accountName").textContent=userData.global_name||userData.username;
 document.getElementById("accountId").textContent=userData.id;
 
+renderGuildSelector(manageableGuilds);
 await refreshAll();
 }catch(error){
 document.getElementById("loginScreen").classList.remove("hidden");
@@ -246,20 +286,13 @@ document.getElementById("roleCount").textContent=roles.length;
 renderChannels(channels);
 renderRoles(roles);
 
-try{
-renderMembers(await api("/api/members"));
-}catch(e){
-showError("membersList",e.message);
-}
+try{renderMembers(await api("/api/members"));}
+catch(e){showError("membersList",e.message);}
 
-try{
-renderLeaderboard(await api("/api/leaderboard"));
-}catch(e){
-showError("leaderboardList",e.message);
-}
+try{renderLeaderboard(await api("/api/leaderboard"));}
+catch(e){showError("leaderboardList",e.message);}
 
-document.getElementById("notice").textContent=
-"Last refreshed "+new Date().toLocaleTimeString();
+document.getElementById("notice").textContent="Last refreshed "+new Date().toLocaleTimeString();
 }catch(error){
 document.getElementById("notice").textContent="Dashboard API unavailable.";
 }
