@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lobby — Moderation</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0b0b10;color:#f3f3f7;font-family:Inter,system-ui,Arial,sans-serif}
+:root{--panel:#111118;--border:rgba(255,255,255,.075);--muted:#9292a2;--accent:#8b5cf6}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:250px;background:#0d0d13;border-right:1px solid var(--border);padding:22px 15px;display:flex;flex-direction:column;position:fixed;inset:0 auto 0 0}
+.logo{display:flex;align-items:center;gap:12px;padding:5px 10px 25px}
+.logo-icon{width:38px;height:38px;border-radius:13px;background:linear-gradient(135deg,#8b5cf6,#5b21b6);display:grid;place-items:center;font-weight:900}
+.logo-name{font-size:18px;font-weight:800}
+.logo-sub{font-size:11px;color:var(--muted);margin-top:3px}
+.label{font-size:10px;letter-spacing:1.5px;color:#737383;font-weight:800;padding:0 11px;margin:12px 0}
+.nav{display:flex;flex-direction:column;gap:4px}
+.nav a{color:#9999a8;text-decoration:none;padding:11px 12px;border-radius:10px;font-size:13px;font-weight:600}
+.nav a:hover{background:#171720;color:white}
+.nav a.active{background:#8b5cf620;color:#c4b5fd}
+.bottom{margin-top:auto;border-top:1px solid var(--border);padding-top:15px}
+.status{background:var(--panel);border:1px solid var(--border);padding:12px;border-radius:12px;font-size:12px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#4ade80;margin-right:7px}
+.main{margin-left:250px;flex:1;min-width:0}
+.topbar{height:72px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 32px;position:sticky;top:0;background:#0b0b10ee;backdrop-filter:blur(12px);z-index:5}
+.topbar h2{font-size:17px}
+.btn{background:#171720;color:white;border:1px solid var(--border);border-radius:10px;padding:9px 13px;font-size:12px;font-weight:700;cursor:pointer}
+.content{padding:30px;max-width:1400px;margin:auto}
+.intro{margin-bottom:25px}
+.intro h1{font-size:26px;font-weight:800;letter-spacing:-1px}
+.intro p{font-size:13px;color:var(--muted);margin-top:8px}
+.grid{display:grid;gap:16px}
+.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:20px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:15px;padding:19px}
+.stat-label{font-size:12px;color:var(--muted)}
+.stat-value{font-size:27px;font-weight:800;margin-top:13px}
+.stat-icon{float:right;background:#8b5cf618;padding:10px;border-radius:10px}
+.two{grid-template-columns:1.2fr 1fr}
+.card-title{font-size:14px;font-weight:800}
+.card-sub{font-size:11px;color:var(--muted);margin-top:6px}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:17px}
+.search{background:#171720;border:1px solid var(--border);border-radius:10px;padding:11px;color:white;width:100%;font-size:12px;outline:none}
+.search:focus{border-color:var(--accent)}
+.table-wrap{overflow:auto}
+table{width:100%;border-collapse:collapse;white-space:nowrap}
+th{text-align:left;color:#777787;font-size:10px;text-transform:uppercase;letter-spacing:1px;padding:11px;border-bottom:1px solid var(--border)}
+td{padding:12px 11px;font-size:12px;border-bottom:1px solid var(--border)}
+.member{display:flex;align-items:center;gap:10px}
+.avatar{width:32px;height:32px;border-radius:50%;background:#292337;display:grid;place-items:center}
+.pill{padding:5px 9px;border-radius:8px;font-size:10px;font-weight:700;background:#8b5cf615;color:#c4b5fd}
+.pill.red{background:#f8717110;color:#fca5a5}
+.pill.green{background:#4ade8010;color:#86efac}
+.pill.yellow{background:#fbbf2410;color:#fcd34d}
+.actions{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.action{
+background:#171720;border:1px solid var(--border);border-radius:12px;
+padding:15px;text-align:left;color:white;cursor:pointer
+}
+.action:hover{border-color:#8b5cf655}
+.action strong{display:block;font-size:12px;margin-top:10px}
+.action small{display:block;color:var(--muted);font-size:11px;margin-top:5px;line-height:1.5}
+.notice{padding:13px;background:#8b5cf612;border:1px solid #8b5cf625;border-radius:11px;color:#c4b5fd;font-size:12px;line-height:1.6;margin-bottom:20px}
+.modal{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;padding:20px;z-index:20}
+.modal.open{display:flex}
+.modal-box{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:22px;width:min(450px,100%)}
+.modal-box h2{font-size:17px;margin-bottom:8px}
+.modal-box p{font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:18px}
+.modal-box label{display:block;font-size:11px;color:var(--muted);margin:13px 0 7px}
+.modal-box input,.modal-box select,.modal-box textarea{width:100%;background:#171720;border:1px solid var(--border);border-radius:10px;padding:11px;color:white;font-size:12px;outline:none}
+.modal-box textarea{min-height:90px;resize:vertical}
+.modal-footer{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.red-btn{background:#991b1b;border-color:#991b1b}
+@media(max-width:1050px){.stats{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}}
+@media(max-width:760px){.sidebar{display:none}.main{margin-left:0}.topbar{padding:0 17px}.content{padding:20px 17px}}
+@media(max-width:450px){.stats{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar">
+<div class="logo"><div class="logo-icon">L</div><div><div class="logo-name">Lobby</div><div class="logo-sub">Server management</div></div></div>
+<div class="label">WORKSPACE</div>
+<nav class="nav">
+<a href="/">⌂ &nbsp; Overview</a>
+<a href="/#leaderboard">🏆 &nbsp; Leaderboard</a>
+<a href="/#members">♙ &nbsp; Members</a>
+<a href="/#channels">▤ &nbsp; Channels</a>
+<a href="/#roles">◈ &nbsp; Roles</a>
+</nav>
+<div class="label">MANAGEMENT</div>
+<nav class="nav">
+<a class="active" href="moderation.html">🛡 &nbsp; Moderation</a>
+<a href="settings.html">⚙ &nbsp; Settings</a>
+</nav>
+<div class="bottom"><div class="status"><span class="dot"></span>Moderation interface</div></div>
+</aside>
+
+<main class="main">
+<header class="topbar"><h2>Moderation</h2><a class="btn" href="/">← Dashboard</a></header>
+<div class="content">
+<div class="intro"><h1>Moderation Center</h1><p>Member moderation, moderation history and server safety.</p></div>
+
+<div class="notice">This is a moderation interface preview. No moderation action will be executed until the secure bot/API moderation system is connected.</div>
+
+<div class="grid stats">
+<div class="card"><span class="stat-icon">🛡</span><div class="stat-label">Moderation system</div><div class="stat-value"><span class="pill yellow">Preview</span></div></div>
+<div class="card"><span class="stat-icon">⚠</span><div class="stat-label">Warnings</div><div class="stat-value">—</div></div>
+<div class="card"><span class="stat-icon">⏱</span><div class="stat-label">Timeouts</div><div class="stat-value">—</div></div>
+<div class="card"><span class="stat-icon">🚫</span><div class="stat-label">Bans</div><div class="stat-value">—</div></div>
+</div>
+
+<div class="grid two">
+<div class="card">
+<div class="card-header"><div><div class="card-title">Member Lookup</div><div class="card-sub">Find a member to moderate</div></div></div>
+<input class="search" id="memberSearch" placeholder="Search username or user ID">
+<div style="margin-top:15px" class="table-wrap">
+<table><thead><tr><th>Member</th><th>Status</th><th>Action</th></tr></thead>
+<tbody id="memberBody"><tr><td colspan="3" style="padding:30px;text-align:center;color:#9292a2">Member lookup will be connected to the bot.</td></tr></tbody></table>
+</div>
+</div>
+
+<div class="card">
+<div class="card-header"><div><div class="card-title">Quick Actions</div><div class="card-sub">Select an action to open its form</div></div></div>
+<div class="actions">
+<button class="action" onclick="openModal('warn')"><div>⚠️</div><strong>Warn Member</strong><small>Record a warning</small></button>
+<button class="action" onclick="openModal('timeout')"><div>⏱</div><strong>Timeout</strong><small>Temporarily restrict a member</small></button>
+<button class="action" onclick="openModal('kick')"><div>👢</div><strong>Kick</strong><small>Remove a member</small></button>
+<button class="action" onclick="openModal('ban')"><div>🚫</div><strong>Ban</strong><small>Ban a member</small></button>
+<button class="action" onclick="openModal('unban')"><div>🔓</div><strong>Unban</strong><small>Remove a ban</small></button>
+<button class="action" onclick="openModal('history')"><div>📋</div><strong>History</strong><small>View moderation records</small></button>
+</div>
+</div>
+</div>
+
+<div class="card" style="margin-top:16px">
+<div class="card-header"><div><div class="card-title">Recent Moderation Activity</div><div class="card-sub">Moderation log overview</div></div></div>
+<div class="table-wrap">
+<table><thead><tr><th>Action</th><th>Member</th><th>Moderator</th><th>Reason</th><th>Date</th></tr></thead>
+<tbody><tr><td colspan="5" style="text-align:center;color:#9292a2;padding:35px">Moderation logs will appear here once the logging system is connected.</td></tr></tbody>
+</table>
+</div>
+</div>
+</div>
+</main>
+</div>
+
+<div class="modal" id="modal">
+<div class="modal-box">
+<h2 id="modalTitle">Moderation Action</h2>
+<p id="modalDesc">Action details</p>
+<label>Discord User ID</label>
+<input id="target" placeholder="Enter member ID">
+<label>Reason</label>
+<textarea id="reason" placeholder="Enter the reason for this action"></textarea>
+<div id="durationWrap" style="display:none">
+<label>Duration</label>
+<select id="duration"><option value="60">1 hour</option><option value="360">6 hours</option><option value="1440">24 hours</option><option value="10080">7 days</option><option value="43200">30 days</option></select>
+</div>
+<div class="modal-footer"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn red-btn" onclick="previewAction()">Preview Action</button></div>
+</div>
+</div>
+
+<script>
+let currentAction="";
+const descriptions={
+warn:"Record a warning for a member. This action is a preview only.",
+timeout:"Choose a duration for a member timeout. This action is a preview only.",
+kick:"Remove a member from the server. This action is a preview only.",
+ban:"Ban a member from the server. This action is a preview only.",
+unban:"Remove a ban by user ID. This action is a preview only.",
+history:"Member history lookup will be connected to moderation records."
+};
+function openModal(action){
+currentAction=action;
+document.getElementById("modalTitle").textContent=action.charAt(0).toUpperCase()+action.slice(1);
+document.getElementById("modalDesc").textContent=descriptions[action];
+document.getElementById("durationWrap").style.display=action==="timeout"?"block":"none";
+document.getElementById("modal").classList.add("open");
+}
+function closeModal(){document.getElementById("modal").classList.remove("open")}
+function previewAction(){
+const target=document.getElementById("target").value.trim();
+const reason=document.getElementById("reason").value.trim();
+if(!target){alert("Enter a Discord User ID first.");return}
+alert("Preview only — "+currentAction+" action has NOT been executed.\nMember ID: "+target+"\nReason: "+(reason||"No reason supplied"));
+closeModal();
+}
+document.getElementById("modal").addEventListener("click",e=>{
+if(e.target.id==="modal")closeModal();
+});
+</script>
+</body>
+</html>
