@@ -428,5 +428,55 @@ const observer=new IntersectionObserver(entries=>{
 },{threshold:.12});
 document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
 </script>
+ <!-- BACK TO TOP BUTTON -->
+<button id="backToTop" aria-label="Back to top">↑</button>
+
+<style>
+#backToTop {
+  position: fixed;
+  bottom: 25px;
+  right: 25px;
+  width: 50px;
+  height: 50px;
+  border-radius: 15px;
+  border: 1px solid rgba(255,255,255,.15);
+  background: linear-gradient(135deg,#9333ea,#6d28d9);
+  color: white;
+  font-size: 24px;
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(20px);
+  transition: .3s ease;
+  z-index: 9999;
+  box-shadow: 0 0 25px rgba(147,51,234,.35);
+}
+
+#backToTop.show {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+#backToTop:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 0 35px rgba(147,51,234,.6);
+}
+</style>
+
+<script>
+const backToTop = document.getElementById("backToTop");
+
+window.addEventListener("scroll", () => {
+  backToTop.classList.toggle("show", window.scrollY > 400);
+});
+
+backToTop.addEventListener("click", () => {
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
+});
+</script>
 </body>
 </html>
