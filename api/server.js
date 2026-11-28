@@ -23,9 +23,12 @@ export default async function handler(req, res) {
       `/dashboard?guildId=${encodeURIComponent(guildId)}`
     );
 
-    res.status(200).json(data);
+    return res.status(200).json(data);
   } catch (error) {
     console.error("Server API error:", error);
-    res.status(502).json({ error: "Failed to retrieve server data" });
+
+    return res.status(502).json({
+      error: "Lobby bot could not access this server. Make sure the bot is installed and online."
+    });
   }
 }
