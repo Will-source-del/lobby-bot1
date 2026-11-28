@@ -1,4 +1,3 @@
-
 import { env, redirectUri } from "./_lib.js";
 
 export default async function handler(req, res) {
@@ -10,7 +9,7 @@ export default async function handler(req, res) {
     client_id: env.clientId,
     redirect_uri: redirectUri(),
     response_type: "code",
-    scope: "identify"
+    scope: "identify guilds"
   });
 
   res.redirect(
