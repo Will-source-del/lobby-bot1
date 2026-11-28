@@ -1,4 +1,3 @@
-
 import {
   Client,
   GatewayIntentBits,
@@ -9,11 +8,10 @@ import fs from "node:fs";
 import path from "node:path";
 
 const TOKEN = process.env.DISCORD_BOT_TOKEN;
-const GUILD_ID = process.env.DISCORD_GUILD_ID;
 const DASHBOARD_SECRET = process.env.DASHBOARD_SECRET;
 const PORT = process.env.PORT || 3000;
 
-if (!TOKEN || !GUILD_ID || !DASHBOARD_SECRET) {
+if (!TOKEN || !DASHBOARD_SECRET) {
   console.error("Missing required environment variables.");
   process.exit(1);
 }
@@ -55,10 +53,6 @@ function saveXP(data) {
 
 let xpData = loadXP();
 
-function xpForLevel(level) {
-  return level * 100;
-}
-
 function getLevel(xp) {
   return Math.floor(Math.sqrt(xp / 100));
 }
@@ -71,6 +65,21 @@ function authorized(req, res, next) {
   }
 
   next();
+}
+
+function getGuildId(req, res) {
+  const guildId = req.query.guildId;
+
+  if (!guildId || !/^\d{17,20}$/.test(guildId)) {
+    res.status(400).json({ error: "Valid guildId required" });
+    return null;
+  }
+
+  return guildId;
+}
+
+async function getGuild(guildId) {
+  return client.guilds.fetch(guildId);
 }
 
 app.get("/health", (req, res) => {
@@ -86,7 +95,10 @@ app.get("/dashboard", authorized, async (req, res) => {
       return res.status(503).json({ error: "Bot not ready" });
     }
 
-    const guild = await client.guilds.fetch(GUILD_ID);
+    const guildId = getGuildId(req, res);
+    if (!guildId) return;
+
+    const guild = await getGuild(guildId);
     await guild.fetch();
 
     res.json({
@@ -112,7 +124,10 @@ app.get("/dashboard", authorized, async (req, res) => {
 
 app.get("/channels", authorized, async (req, res) => {
   try {
-    const guild = await client.guilds.fetch(GUILD_ID);
+    const guildId = getGuildId(req, res);
+    if (!guildId) return;
+
+    const guild = await getGuild(guildId);
     const channels = await guild.channels.fetch();
 
     res.json(
@@ -133,7 +148,10 @@ app.get("/channels", authorized, async (req, res) => {
 
 app.get("/roles", authorized, async (req, res) => {
   try {
-    const guild = await client.guilds.fetch(GUILD_ID);
+    const guildId = getGuildId(req, res);
+    if (!guildId) return;
+
+    const guild = await getGuild(guildId);
     const roles = await guild.roles.fetch();
 
     res.json(
@@ -153,7 +171,10 @@ app.get("/roles", authorized, async (req, res) => {
 
 app.get("/members", authorized, async (req, res) => {
   try {
-    const guild = await client.guilds.fetch(GUILD_ID);
+    const guildId = getGuildId(req, res);
+    if (!guildId) return;
+
+    const guild = await getGuild(guildId);
     const members = await guild.members.fetch({ limit: 100 });
 
     res.json(
@@ -174,10 +195,13 @@ app.get("/members", authorized, async (req, res) => {
 
 app.get("/leaderboard", authorized, async (req, res) => {
   try {
-    const guild = await client.guilds.fetch(GUILD_ID);
+    const guildId = getGuildId(req, res);
+    if (!guildId) return;
+
+    const guild = await getGuild(guildId);
 
     const rows = Object.entries(xpData)
-      .filter(([key]) => key.startsWith(`${GUILD_ID}:`))
+      .filter(([key]) => key.startsWith(`${guildId}:`))
       .map(([key, value]) => ({
         userId: key.split(":")[1],
         xp: value.xp || 0,
@@ -211,7 +235,10 @@ app.get("/leaderboard", authorized, async (req, res) => {
 });
 
 app.get("/xp/:userId", authorized, (req, res) => {
-  const key = `${GUILD_ID}:${req.params.userId}`;
+  const guildId = getGuildId(req, res);
+  if (!guildId) return;
+
+  const key = `${guildId}:${req.params.userId}`;
   const entry = xpData[key] || { xp: 0 };
 
   res.json({
@@ -221,7 +248,10 @@ app.get("/xp/:userId", authorized, (req, res) => {
 });
 
 app.post("/xp/:userId", authorized, (req, res) => {
-  const key = `${GUILD_ID}:${req.params.userId}`;
+  const guildId = getGuildId(req, res);
+  if (!guildId) return;
+
+  const key = `${guildId}:${req.params.userId}`;
   const amount = Number(req.body.amount);
 
   if (!Number.isFinite(amount) || amount < 0 || amount > 100000) {
@@ -248,14 +278,11 @@ client.once(Events.ClientReady, readyClient => {
 });
 
 client.on(Events.MessageCreate, message => {
-  if (
-    message.guildId !== GUILD_ID ||
-    message.author.bot
-  ) {
+  if (!message.guildId || message.author.bot) {
     return;
   }
 
-  const key = `${GUILD_ID}:${message.author.id}`;
+  const key = `${message.guildId}:${message.author.id}`;
   const now = Date.now();
 
   xpData[key] ||= { xp: 0, lastMessage: 0 };
