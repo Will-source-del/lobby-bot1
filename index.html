@@ -5,306 +5,307 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#09090f">
-<title>Lobby | Community</title>
+<title>Lobby Dashboard</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-:root{--bg:#09090f;--panel:#12121c;--purple:#a855f7;--muted:#a1a1b5;--border:rgba(255,255,255,.08)}
-body{background:var(--bg);color:#f5f3ff;font-family:Inter,Arial,sans-serif}
-html{scroll-behavior:smooth}
-a{text-decoration:none;color:inherit}
-.bg{position:fixed;inset:0;z-index:-1;background:radial-gradient(circle at 15% 10%,rgba(128,65,255,.13),transparent 35%),radial-gradient(circle at 85% 60%,rgba(70,40,200,.1),transparent 35%)}
-nav{position:sticky;top:0;z-index:50;display:flex;justify-content:space-between;align-items:center;padding:18px 8%;background:rgba(9,9,15,.85);backdrop-filter:blur(15px);border-bottom:1px solid var(--border)}
-.brand{font-size:24px;font-weight:900;letter-spacing:-1px}
+body{background:#09090f;color:#f5f3ff;font-family:Inter,Arial,sans-serif}
+a{color:inherit;text-decoration:none}
+button{cursor:pointer;font:inherit}
+:root{--purple:#a855f7;--panel:#12121c;--border:rgba(255,255,255,.08);--muted:#a1a1b5}
+nav{position:sticky;top:0;background:#09090fe8;backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:17px 6%;display:flex;justify-content:space-between;align-items:center;z-index:5}
+.brand{font-weight:900;font-size:25px;letter-spacing:-1px}
 .brand span{color:var(--purple)}
-.navlinks{display:flex;gap:24px;align-items:center;font-size:14px;color:var(--muted)}
-.navlinks a:hover{color:white}
-.btn{border:0;background:var(--purple);color:white;padding:13px 19px;border-radius:12px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:.2s}
-.btn:hover{transform:translateY(-2px);filter:brightness(1.1)}
-.btn.secondary{background:rgba(255,255,255,.04);border:1px solid var(--border)}
-.hero{text-align:center;padding:105px 20px 75px}
-.pill{display:inline-block;padding:9px 15px;border:1px solid var(--border);border-radius:99px;color:#d8b4fe;background:rgba(255,255,255,.03);margin-bottom:26px;font-size:13px}
-h1{font-size:clamp(50px,8vw,85px);letter-spacing:-4px;line-height:1.05;margin-bottom:20px}
-.gradient{background:linear-gradient(100deg,#c084fc,#818cf8,#e879f9);background-clip:text;-webkit-background-clip:text;color:transparent}
-.hero p{color:var(--muted);line-height:1.8;max-width:620px;margin:auto}
-.actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:30px}
-.section{padding:75px 8%;max-width:1400px;margin:auto}
-.head{text-align:center;margin-bottom:40px}
-.head h2{font-size:36px;letter-spacing:-1px;margin-bottom:12px}
-.head p{color:var(--muted);line-height:1.7}
-.panel{background:rgba(18,18,28,.85);border:1px solid var(--border);border-radius:22px;padding:26px}
-.dashboard{display:grid;grid-template-columns:1fr 1fr;gap:20px}
-.paneltop{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px}
-.status{color:#86efac;font-size:12px}
-.server{display:flex;gap:18px;align-items:center;margin-bottom:25px}
-.servericon{height:75px;width:75px;border-radius:22px;background:linear-gradient(135deg,#7c3aed,#c084fc);display:grid;place-items:center;font-size:30px;font-weight:900;overflow:hidden}
-.servericon img{width:100%;height:100%;object-fit:cover}
-.serverinfo h3{font-size:22px;margin-bottom:8px}
-.serverinfo p{font-size:13px;color:var(--muted)}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.stat{background:rgba(255,255,255,.035);border:1px solid var(--border);padding:18px;border-radius:15px}
-.stat small{display:block;color:var(--muted);margin-bottom:10px}
-.stat strong{font-size:30px}
-.purple{color:#c084fc}
-.green{color:#4ade80}
-.widget iframe{width:100%;height:420px;border:0;border-radius:14px}
-.features{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-.feature{background:rgba(255,255,255,.025);border:1px solid var(--border);border-radius:20px;padding:26px;transition:.2s}
-.feature:hover{transform:translateY(-4px);border-color:rgba(168,85,247,.3)}
-.feature .icon{font-size:28px;margin-bottom:16px}
-.feature h3{margin-bottom:12px}
-.feature p{font-size:14px;line-height:1.8;color:var(--muted)}
-.cta{text-align:center;padding:55px 25px;border:1px solid rgba(168,85,247,.2);border-radius:25px;background:radial-gradient(circle at top,rgba(168,85,247,.15),transparent 70%),rgba(255,255,255,.02)}
-.cta h2{font-size:38px;margin-bottom:15px}
-.cta p{color:var(--muted);margin-bottom:25px;line-height:1.7}
-footer{border-top:1px solid var(--border);padding:30px 8%;display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:13px}
-footer a:hover{color:white}
-.reveal{opacity:0;transform:translateY(15px);transition:.6s}
-.reveal.visible{opacity:1;transform:none}
-.toast{position:fixed;bottom:25px;left:50%;transform:translate(-50%,20px);opacity:0;background:#1b1b27;border:1px solid var(--border);padding:14px 20px;border-radius:12px;transition:.3s;z-index:100}
-.toast.show{opacity:1;transform:translate(-50%,0)}
-/* Leaderboard */
-.leaderboard{overflow:hidden}
-.lbrow{display:grid;grid-template-columns:60px 1fr 100px 100px;align-items:center;gap:14px;padding:17px;border-bottom:1px solid var(--border)}
-.lbrow:last-child{border-bottom:0}
-.lbhead{color:var(--muted);font-size:12px}
-.rank{font-size:20px;font-weight:900;text-align:center}
-.player{display:flex;align-items:center;gap:12px}
-.avatar{width:43px;height:43px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(135deg,#7c3aed,#c084fc);font-weight:900}
-.playername{font-weight:800}
-.playerdesc{font-size:12px;color:var(--muted);margin-top:4px}
-.xp{text-align:right;font-weight:800}
-.level{text-align:right;color:#c084fc;font-weight:800}
-.top3{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-bottom:22px}
-.podium{border:1px solid var(--border);border-radius:20px;background:rgba(255,255,255,.025);padding:25px 15px;text-align:center}
-.podium:nth-child(2){border-color:rgba(168,85,247,.4);background:rgba(168,85,247,.07)}
-.podium .avatar{margin:0 auto 12px;width:58px;height:58px;border-radius:20px;font-size:20px}
-.podium h3{font-size:16px;margin-bottom:8px}
-.podium p{color:var(--muted);font-size:13px}
-.podium .medal{font-size:25px;margin-bottom:12px}
-@media(max-width:850px){
-.dashboard{grid-template-columns:1fr}
-.features{grid-template-columns:1fr 1fr}
-.navlinks{gap:14px}
-.top3{grid-template-columns:1fr}
-}
-@media(max-width:600px){
-nav{padding:16px 5%}
-.navlinks a:not(.btn){display:none}
-.section{padding:55px 5%}
-.hero{padding:80px 20px 60px}
-h1{letter-spacing:-3px}
-.features{grid-template-columns:1fr}
-.head h2{font-size:29px}
-.panel{padding:20px}
-.lbrow{grid-template-columns:40px 1fr 70px;gap:8px;padding:12px}
-.lbrow .level{display:none}
-.lbrow .playername{font-size:13px}
-.lbrow .avatar{width:36px;height:36px}
-.lbrow .xp{font-size:13px}
-.lbhead{font-size:10px}
-.cta h2{font-size:30px}
-footer{flex-direction:column;gap:15px;text-align:center}
-}
+button,.btn{background:var(--purple);border:0;color:white;border-radius:10px;padding:11px 16px;font-weight:800}
+button:hover,.btn:hover{filter:brightness(1.12)}
+.secondary{background:rgba(255,255,255,.04);border:1px solid var(--border)}
+.layout{display:grid;grid-template-columns:240px 1fr;min-height:calc(100vh - 65px)}
+aside{border-right:1px solid var(--border);padding:25px 15px}
+.side{display:block;padding:13px 14px;border-radius:12px;color:var(--muted);margin-bottom:7px}
+.side:hover,.side.active{background:rgba(168,85,247,.12);color:white}
+main{padding:35px 4%;max-width:1500px;width:100%}
+h1{font-size:32px;margin-bottom:10px;letter-spacing:-1px}
+.subtitle{color:var(--muted);margin-bottom:30px}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:22px;margin-bottom:20px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.card{background:var(--panel);border:1px solid var(--border);padding:22px;border-radius:17px}
+.card small{color:var(--muted)}
+.card h2{margin-top:14px;font-size:28px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.user{display:flex;align-items:center;gap:12px}
+.avatar{width:45px;height:45px;border-radius:50%;object-fit:cover;background:#7c3aed}
+.table{width:100%;border-collapse:collapse}
+.table th,.table td{text-align:left;padding:13px;border-bottom:1px solid var(--border)}
+.table th{color:var(--muted);font-size:12px}
+.muted{color:var(--muted)}
+.hidden{display:none!important}
+.page{display:none}
+.page.active{display:block}
+.item{padding:13px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;gap:12px}
+.item:last-child{border-bottom:0}
+.badge{background:rgba(168,85,247,.12);color:#d8b4fe;padding:5px 10px;border-radius:20px;font-size:12px}
+.error{color:#f87171}
+footer{color:var(--muted);padding:20px}
+#notice{margin-bottom:20px;color:var(--muted)}
+@media(max-width:950px){.cards{grid-template-columns:1fr 1fr}.layout{grid-template-columns:190px 1fr}}
+@media(max-width:650px){.layout{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--border);display:flex;overflow:auto;gap:5px;padding:12px}.side{white-space:nowrap;margin:0}main{padding:25px 5%}.cards,.grid2{grid-template-columns:1fr}nav{padding:15px 5%}h1{font-size:27px}.table th,.table td{padding:9px;font-size:13px}}
 </style>
 </head>
 <body>
-<div class="bg"></div>
-
 <nav>
 <a class="brand" href="#">LO<span>BBY</span></a>
-<div class="navlinks">
-<a href="#dashboard">Dashboard</a>
-<a href="#leaderboard">Leaderboard</a>
-<a href="#features">Features</a>
-<a class="btn" href="https://discord.gg/98amzKrGJU" target="_blank">Join ↗</a>
+<div id="navUser" class="user hidden">
+<img class="avatar" id="navAvatar">
+<span id="navName"></span>
+<button class="secondary" onclick="logout()">Logout</button>
 </div>
 </nav>
 
-<header class="hero">
-<div class="pill">✦ The Lobby Community</div>
-<h1>Your place.<br>Your <span class="gradient">community.</span></h1>
-<p>Game, hangout, connect and meet new people. Find your place in Lobby.</p>
-<div class="actions">
-<a href="https://discord.gg/98amzKrGJU" target="_blank" class="btn">Join Lobby ↗</a>
-<button class="btn secondary" onclick="copyInvite()">Copy Invite</button>
+<div id="loginScreen" style="text-align:center;padding:110px 20px">
+<div style="font-size:55px;margin-bottom:20px">🎮</div>
+<h1>Lobby Dashboard</h1>
+<p class="subtitle" style="margin-top:12px">Connect your Discord account to access the dashboard.</p>
+<a href="/api/login" class="btn">Login with Discord</a>
 </div>
-</header>
 
-<section class="section reveal" id="dashboard">
-<div class="head">
-<h2>Community <span class="gradient">Dashboard</span></h2>
-<p>Check out the community and jump in.</p>
-</div>
-<div class="dashboard">
+<div id="app" class="layout hidden">
+<aside>
+<a class="side active" data-page="overview" href="#overview">🏠 Overview</a>
+<a class="side" data-page="leaderboard" href="#leaderboard">🏆 Leaderboard</a>
+<a class="side" data-page="members" href="#members">👥 Members</a>
+<a class="side" data-page="channels" href="#channels">💬 Channels</a>
+<a class="side" data-page="roles" href="#roles">🎭 Roles</a>
+</aside>
+
+<main>
+<div id="notice"></div>
+
+<section class="page active" id="overview">
+<h1>Dashboard</h1>
+<p class="subtitle">Your community overview.</p>
 <div class="panel">
-<div class="paneltop">
-<h3>Server Overview</h3>
-<span class="status" id="statusText">● Connecting</span>
-</div>
-<div class="server">
-<div class="servericon" id="serverIcon">L</div>
-<div class="serverinfo">
-<h3 id="serverName">Lobby</h3>
-<p>Official Community</p>
+<div class="user">
+<img id="guildIcon" class="avatar">
+<div>
+<h2 id="guildName">Loading...</h2>
+<p class="muted" id="botStatus">Connecting...</p>
 </div>
 </div>
-<div class="stats">
-<div class="stat"><small>Members</small><strong class="purple" id="members">--</strong></div>
-<div class="stat"><small>Online</small><strong class="green" id="online">--</strong></div>
 </div>
-<div class="actions">
-<a class="btn" href="https://discord.gg/98amzKrGJU" target="_blank">Join Server ↗</a>
-<button class="btn secondary" onclick="copyInvite()">Copy Invite</button>
+<div class="cards">
+<div class="card"><small>Server Members</small><h2 id="memberCount">--</h2></div>
+<div class="card"><small>Bot Status</small><h2 id="onlineStatus">--</h2></div>
+<div class="card"><small>Channels</small><h2 id="channelCount">--</h2></div>
+<div class="card"><small>Roles</small><h2 id="roleCount">--</h2></div>
 </div>
-<p id="updated" style="color:var(--muted);font-size:12px;margin-top:16px">Waiting for data...</p>
+<div class="grid2" style="margin-top:20px">
+<div class="panel">
+<h3>Account</h3>
+<div class="user" style="margin-top:18px">
+<img id="accountAvatar" class="avatar">
+<div><strong id="accountName"></strong><p class="muted" id="accountId"></p></div>
 </div>
-<div class="panel widget">
-<div class="paneltop"><h3>Discord</h3><span class="status">● Widget</span></div>
-<iframe src="https://discord.com/widget?id=1575597973478580324&theme=dark" allowtransparency="true" sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts" loading="lazy"></iframe>
 </div>
+<div class="panel">
+<h3>Bot connection</h3>
+<p id="botDetails" class="muted" style="margin-top:15px">Waiting...</p>
+</div>
+</div>
+<button class="secondary" onclick="refreshAll()">↻ Refresh Dashboard</button>
+</section>
+
+<section class="page" id="leaderboard">
+<h1>Leaderboard</h1>
+<p class="subtitle">Community XP rankings.</p>
+<div class="panel">
+<div id="leaderboardList">Loading leaderboard...</div>
 </div>
 </section>
 
-<section class="section reveal" id="leaderboard">
-<div class="head">
-<h2>Lobby <span class="gradient">Leaderboard</span></h2>
-<p>Our example rankings — connected XP data will come later.</p>
-</div>
-
-<div class="top3">
-<div class="podium">
-<div class="medal">🥈</div>
-<div class="avatar">2</div>
-<h3>Member Two</h3>
-<p>8,500 XP · Level 25</p>
-</div>
-<div class="podium">
-<div class="medal">🥇</div>
-<div class="avatar">1</div>
-<h3>Member One</h3>
-<p>12,400 XP · Level 35</p>
-</div>
-<div class="podium">
-<div class="medal">🥉</div>
-<div class="avatar">3</div>
-<h3>Member Three</h3>
-<p>6,900 XP · Level 20</p>
-</div>
-</div>
-
-<div class="panel leaderboard">
-<div class="lbrow lbhead">
-<div>RANK</div><div>MEMBER</div><div style="text-align:right">XP</div><div style="text-align:right">LEVEL</div>
-</div>
-
-<div class="lbrow">
-<div class="rank">#1</div>
-<div class="player"><div class="avatar">1</div><div><div class="playername">Member One</div><div class="playerdesc">Top member</div></div></div>
-<div class="xp">12,400</div><div class="level">Lv. 35</div>
-</div>
-
-<div class="lbrow">
-<div class="rank">#2</div>
-<div class="player"><div class="avatar">2</div><div><div class="playername">Member Two</div><div class="playerdesc">Community member</div></div></div>
-<div class="xp">8,500</div><div class="level">Lv. 25</div>
-</div>
-
-<div class="lbrow">
-<div class="rank">#3</div>
-<div class="player"><div class="avatar">3</div><div><div class="playername">Member Three</div><div class="playerdesc">Community member</div></div></div>
-<div class="xp">6,900</div><div class="level">Lv. 20</div>
-</div>
-
-<div class="lbrow">
-<div class="rank">#4</div>
-<div class="player"><div class="avatar">4</div><div><div class="playername">Member Four</div><div class="playerdesc">Community member</div></div></div>
-<div class="xp">5,200</div><div class="level">Lv. 15</div>
-</div>
-
-<div class="lbrow">
-<div class="rank">#5</div>
-<div class="player"><div class="avatar">5</div><div><div class="playername">Member Five</div><div class="playerdesc">Community member</div></div></div>
-<div class="xp">2,800</div><div class="level">Lv. 10</div>
-</div>
+<section class="page" id="members">
+<h1>Members</h1>
+<p class="subtitle">Member sample retrieved from Discord.</p>
+<div class="panel">
+<div id="membersList">Loading members...</div>
 </div>
 </section>
 
-<section class="section reveal" id="features">
-<div class="head">
-<h2>Inside <span class="gradient">Lobby</span></h2>
-<p>There's always something to do.</p>
-</div>
-<div class="features">
-<div class="feature"><div class="icon">🎮</div><h3>Gaming</h3><p>Find teammates, play games and share your gaming moments.</p></div>
-<div class="feature"><div class="icon">💬</div><h3>Hangout</h3><p>Chat, chill in voice and meet new people.</p></div>
-<div class="feature"><div class="icon">🏆</div><h3>Level Up</h3><p>Stay active, gain XP and climb the rankings.</p></div>
-<div class="feature"><div class="icon">🤝</div><h3>Community</h3><p>Make connections and become part of Lobby.</p></div>
-<div class="feature"><div class="icon">⚡</div><h3>Events</h3><p>Join community events and activities.</p></div>
-<div class="feature"><div class="icon">🌟</div><h3>Your Place</h3><p>Whether you're gaming or chatting, you're welcome here.</p></div>
+<section class="page" id="channels">
+<h1>Channels</h1>
+<p class="subtitle">Server channels and categories.</p>
+<div class="panel">
+<div id="channelsList">Loading channels...</div>
 </div>
 </section>
 
-<section class="section reveal">
-<div class="cta">
-<h2>Join <span class="gradient">Lobby.</span></h2>
-<p>Your next conversation, gaming session or friendship starts here.</p>
-<a class="btn" href="https://discord.gg/98amzKrGJU" target="_blank">Join the Community ↗</a>
+<section class="page" id="roles">
+<h1>Roles</h1>
+<p class="subtitle">Server role overview.</p>
+<div class="panel">
+<div id="rolesList">Loading roles...</div>
 </div>
 </section>
 
-<footer>
-<a class="brand" href="#">LO<span>BBY</span></a>
-<p>Built for the community.</p>
-<a href="https://discord.gg/98amzKrGJU" target="_blank">Discord ↗</a>
-</footer>
-
-<div class="toast" id="toast">Invite copied!</div>
+<footer>Lobby Dashboard · Live API data</footer>
+</main>
+</div>
 
 <script>
-const INVITE="https://discord.gg/98amzKrGJU";
+const pages=["overview","leaderboard","members","channels","roles"];
+let userData=null;
+let serverData=null;
 
-async function loadDiscord(){
-const status=document.getElementById("statusText");
-const updated=document.getElementById("updated");
-try{
-const r=await fetch("/api/discord",{cache:"no-store"});
-if(!r.ok)throw Error();
-const d=await r.json();
-document.getElementById("serverName").textContent=d.name||"Lobby";
-document.getElementById("members").textContent=typeof d.members==="number"?d.members.toLocaleString():"--";
-document.getElementById("online").textContent=typeof d.online==="number"?d.online.toLocaleString():"--";
-if(d.icon){
-document.getElementById("serverIcon").innerHTML='<img alt="Server icon" src="'+d.icon+'">';
-}else{
-document.getElementById("serverIcon").textContent=(d.name||"L").charAt(0);
+function avatarURL(user){
+if(user.avatar){
+return `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=128`;
 }
-status.textContent="● Live";
-updated.textContent="Updated "+new Date().toLocaleTimeString();
+return `https://cdn.discordapp.com/embed/avatars/0.png`;
+}
+
+async function api(url){
+const response=await fetch(url,{cache:"no-store"});
+if(!response.ok)throw new Error(await response.text());
+return response.json();
+}
+
+function showError(container,error){
+document.getElementById(container).innerHTML=
+'<p class="error">Unable to load data. '+String(error).replace(/[<>]/g,"")+'</p>';
+}
+
+async function init(){
+try{
+const me=await api("/api/me");
+if(!me.loggedIn){
+document.getElementById("loginScreen").classList.remove("hidden");
+return;
+}
+
+userData=me.user;
+document.getElementById("loginScreen").classList.add("hidden");
+document.getElementById("app").classList.remove("hidden");
+document.getElementById("navUser").classList.remove("hidden");
+
+document.getElementById("navAvatar").src=avatarURL(userData);
+document.getElementById("navName").textContent=userData.global_name||userData.username;
+document.getElementById("accountAvatar").src=avatarURL(userData);
+document.getElementById("accountName").textContent=userData.global_name||userData.username;
+document.getElementById("accountId").textContent=userData.id;
+
+await refreshAll();
+}catch(error){
+document.getElementById("loginScreen").classList.remove("hidden");
+}
+}
+
+async function refreshAll(){
+document.getElementById("notice").textContent="Refreshing...";
+try{
+serverData=await api("/api/server");
+
+document.getElementById("guildName").textContent=serverData.guild.name;
+document.getElementById("guildIcon").src=serverData.guild.icon||"";
+document.getElementById("memberCount").textContent=serverData.guild.members.toLocaleString();
+document.getElementById("onlineStatus").textContent=serverData.online?"Online":"Offline";
+document.getElementById("botStatus").textContent=serverData.online?"Connected":"Disconnected";
+document.getElementById("botDetails").textContent=
+serverData.bot.tag+" · uptime "+Math.floor(serverData.uptime)+" seconds";
+
+const channels=await api("/api/channels");
+const roles=await api("/api/roles");
+document.getElementById("channelCount").textContent=channels.length;
+document.getElementById("roleCount").textContent=roles.length;
+
+renderChannels(channels);
+renderRoles(roles);
+
+try{
+renderMembers(await api("/api/members"));
 }catch(e){
-status.textContent="● Unavailable";
-updated.textContent="Live data unavailable.";
+showError("membersList",e.message);
 }
-}
-async function copyInvite(){
-try{
-await navigator.clipboard.writeText(INVITE);
-const t=document.getElementById("toast");
-t.classList.add("show");
-setTimeout(()=>t.classList.remove("show"),2200);
-}catch(e){window.prompt("Copy invite:",INVITE)}
-}
-loadDiscord();
-setInterval(loadDiscord,60000);
 
-const observer=new IntersectionObserver(entries=>{
-entries.forEach(e=>{
-if(e.isIntersecting){
-e.target.classList.add("visible");
-observer.unobserve(e.target);
+try{
+renderLeaderboard(await api("/api/leaderboard"));
+}catch(e){
+showError("leaderboardList",e.message);
 }
+
+document.getElementById("notice").textContent=
+"Last refreshed "+new Date().toLocaleTimeString();
+}catch(error){
+document.getElementById("notice").textContent="Dashboard API unavailable.";
+}
+}
+
+function renderLeaderboard(rows){
+if(!rows.length){
+document.getElementById("leaderboardList").innerHTML="No XP data yet.";
+return;
+}
+document.getElementById("leaderboardList").innerHTML=rows.map((m,i)=>`
+<div class="item">
+<div class="user">
+<div class="badge">#${i+1}</div>
+<img class="avatar" src="${m.avatar||''}">
+<div><strong>${safe(m.displayName||m.username||m.userId)}</strong><div class="muted">${m.xp} XP</div></div>
+</div>
+<span class="badge">Level ${m.level}</span>
+</div>
+`).join("");
+}
+
+function renderMembers(rows){
+document.getElementById("membersList").innerHTML=rows.map(m=>`
+<div class="item">
+<div class="user">
+<img class="avatar" src="${m.avatar}">
+<div><strong>${safe(m.displayName||m.username)}</strong><div class="muted">${m.bot?"Bot":"Member"}</div></div>
+</div>
+</div>
+`).join("");
+}
+
+function renderChannels(rows){
+document.getElementById("channelsList").innerHTML=rows.map(c=>`
+<div class="item">
+<strong>${safe(c.name||"Unnamed")}</strong>
+<span class="badge">${c.type}</span>
+</div>
+`).join("");
+}
+
+function renderRoles(rows){
+document.getElementById("rolesList").innerHTML=rows.sort((a,b)=>b.position-a.position).map(r=>`
+<div class="item">
+<div><strong>${safe(r.name)}</strong><div class="muted">Position ${r.position}</div></div>
+<span class="badge">${r.members} members</span>
+</div>
+`).join("");
+}
+
+function safe(value){
+return String(value??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+}
+
+async function logout(){
+await fetch("/api/logout",{method:"POST"});
+location.reload();
+}
+
+document.querySelectorAll(".side").forEach(link=>{
+link.addEventListener("click",e=>{
+e.preventDefault();
+const page=link.dataset.page;
+pages.forEach(p=>document.getElementById(p).classList.toggle("active",p===page));
+document.querySelectorAll(".side").forEach(a=>a.classList.toggle("active",a===link));
+location.hash=page;
 });
-},{threshold:.12});
-document.querySelectorAll(".reveal").forEach(e=>observer.observe(e));
+});
+
+init();
+setInterval(refreshAll,60000);
 </script>
 </body>
 </html>
