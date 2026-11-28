@@ -1,4 +1,3 @@
-
 import {
   env,
   redirectUri,
@@ -10,6 +9,10 @@ export default async function handler(req, res) {
 
   if (!code) {
     return res.status(400).send("Missing OAuth code");
+  }
+
+  if (!env.clientId || !env.clientSecret) {
+    return res.status(500).send("OAuth configuration missing");
   }
 
   try {
@@ -51,12 +54,46 @@ export default async function handler(req, res) {
 
     const user = await userResponse.json();
 
+    const guildResponse = await fetch(
+      "https://discord.com/api/v10/users/@me/guilds",
+      {
+        headers: {
+          Authorization: `Bearer ${tokenData.access_token}`
+        }
+      }
+    );
+
+    if (!guildResponse.ok) {
+      return res.status(401).send("Guild lookup failed");
+    }
+
+    const guilds = await guildResponse.json();
+
+    const manageableGuilds = guilds
+      .filter(guild => {
+        const permissions = BigInt(guild.permissions || "0");
+
+        const isOwner = guild.owner === true;
+        const canManageGuild = (permissions & 0x20n) === 0x20n;
+        const isAdministrator = (permissions & 0x8n) === 0x8n;
+
+        return isOwner || canManageGuild || isAdministrator;
+      })
+      .map(guild => ({
+        id: guild.id,
+        name: guild.name,
+        icon: guild.icon,
+        owner: guild.owner,
+        permissions: guild.permissions
+      }));
+
     setSession(res, {
       id: user.id,
       username: user.username,
       global_name: user.global_name,
       avatar: user.avatar,
-      discriminator: user.discriminator
+      discriminator: user.discriminator,
+      guilds: manageableGuilds
     });
 
     res.redirect(`${env.siteUrl}/`);
